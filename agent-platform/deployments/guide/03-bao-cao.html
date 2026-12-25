@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lập, gửi và duyệt báo cáo – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html" class="on" aria-current="page">3. Lập, gửi và duyệt báo cáo</a><div class="sub"><a href="#m1">Danh sách báo cáo</a><a href="#m2">Tạo báo cáo</a><a href="#m3">Gửi cho phòng ban khác duyệt</a><a href="#m4">Duyệt báo cáo</a><a href="#m5">Từ chối báo cáo</a></div>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Lập, gửi và duyệt báo cáo</h1>
+<p class="who">Dành cho: Mọi người</p>
+<section id="m1">
+<h2>Danh sách báo cáo</h2>
+<figure><a href="images/bc-danh-sach.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/bc-danh-sach.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Mục Báo cáo" loading="lazy"></a><figcaption>Mục Báo cáo</figcaption></figure><ol class="marks"><li>Tạo báo cáo mới.</li><li><b>Tất cả</b> là báo cáo bạn được xem; <b>Chờ tôi duyệt</b> là các báo cáo đang chờ phòng ban của bạn xử lý, kèm số lượng.</li><li>Tìm và lọc theo phòng ban, trạng thái.</li><li>Trạng thái hiện tại.</li><li>Thao tác: xem, sửa, gửi, xoá. Chỉ hiện nút bạn được phép dùng.</li></ol><div class="tw"><table><thead><tr><th>Trạng thái</th><th>Ý nghĩa</th><th>Việc tiếp theo</th></tr></thead><tbody><tr><td>Nháp</td><td>Chưa gửi</td><td>Sửa tiếp hoặc gửi duyệt</td></tr><tr><td>Chờ duyệt</td><td>Đã gửi, đang đợi phòng ban nhận</td><td>Chờ phản hồi</td></tr><tr><td>Đã duyệt</td><td>Phòng ban nhận đã đồng ý</td><td>Xong</td></tr><tr><td>Từ chối</td><td>Bị trả lại kèm lý do</td><td>Sửa nội dung rồi gửi lại</td></tr></tbody></table></div>
+</section>
+<section id="m2">
+<h2>Tạo báo cáo</h2>
+<figure><a href="images/bc-soan.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/bc-soan.png" width="1152" height="1350" style="max-width:min(100%,768px)" alt="Cửa sổ soạn báo cáo" loading="lazy"></a><figcaption>Cửa sổ soạn báo cáo</figcaption></figure><ol class="marks"><li>Nhập tiêu đề.</li><li>Chọn kỳ số liệu và xem phòng ban sở hữu.</li><li>Lấy số liệu mới nhất vào báo cáo.</li><li>Khối chỉ số: chọn các chỉ số đưa vào báo cáo.</li><li>Khối nhận xét: nhập nội dung đánh giá.</li><li>Thêm khối chỉ số, nhận xét hoặc bảng số liệu.</li><li>Bấm <b>Tạo báo cáo</b> để lưu thành bản nháp.</li></ol><p class="note">Số liệu trong báo cáo được lưu tại thời điểm lấy và không tự cập nhật. Để lấy số mới, bấm <b>Chụp lại số liệu</b>.</p>
+</section>
+<section id="m3">
+<h2>Gửi cho phòng ban khác duyệt</h2>
+<p>Ở danh sách, bấm biểu tượng máy bay giấy trên dòng báo cáo.</p><figure><a href="images/bc-gui.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/bc-gui.png" width="828" height="618" style="max-width:min(100%,552px)" alt="Gửi báo cáo" loading="lazy"></a><figcaption>Gửi báo cáo</figcaption></figure><ol class="marks"><li>Chọn một hoặc nhiều phòng ban nhận.</li><li>Viết lời nhắn ngắn (không bắt buộc).</li><li>Bấm <b>Gửi duyệt</b>.</li></ol>
+</section>
+<section id="m4">
+<h2>Duyệt báo cáo</h2>
+<p>Mở thẻ <b>Chờ tôi duyệt</b> rồi bấm biểu tượng con mắt để đọc báo cáo.</p><figure><a href="images/bc-duyet.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/bc-duyet.png" width="1032" height="1350" style="max-width:min(100%,688px)" alt="Chi tiết một báo cáo đang chờ duyệt" loading="lazy"></a><figcaption>Chi tiết một báo cáo đang chờ duyệt</figcaption></figure><ol class="marks"><li><b>Duyệt</b> khi nội dung đạt.</li><li><b>Từ chối</b> khi cần sửa.</li><li>Lịch sử gửi: phòng ban nhận, thời gian và kết quả.</li></ol>
+</section>
+<section id="m5">
+<h2>Từ chối báo cáo</h2>
+<figure><a href="images/bc-tu-choi.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/bc-tu-choi.png" width="828" height="459" style="max-width:min(100%,552px)" alt="Từ chối báo cáo" loading="lazy"></a><figcaption>Từ chối báo cáo</figcaption></figure><ol class="marks"><li>Nhập lý do từ chối (bắt buộc).</li><li>Xác nhận từ chối. Phòng gửi phải sửa nội dung rồi mới gửi lại được.</li></ol>
+</section>
+<div class="pager"><span><a href="02-dashboard.html">← Dashboard và trợ lý AI</a></span><span><a href="04-skill-va-claude.html">Skill của tôi và kết nối Claude →</a></span></div>
+</main>
+</div>
+</body>
+</html>

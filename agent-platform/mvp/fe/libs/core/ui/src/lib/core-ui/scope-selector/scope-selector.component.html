@@ -1,0 +1,16 @@
+<div class="fe-scope-selector">
+  <span nz-icon nzType="branches" class="fe-scope-icon"></span>
+  <nz-select
+    [ngModel]="value()"
+    (ngModelChange)="onChange($event)"
+    nzPlaceHolder="Chọn phạm vi"
+    class="fe-scope-select"
+  >
+    @if (showAllOption) {
+      <nz-option nzValue="all" nzLabel="{{ 'scope.all' | translate }}"></nz-option>
+    }
+    @for (sub of subTenants; track sub.id) {
+      <nz-option [nzValue]="sub.id" [nzLabel]="sub.name"></nz-option>
+    }
+  </nz-select>
+</div>

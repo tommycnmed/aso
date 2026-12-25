@@ -1,0 +1,57 @@
+.fe-org-loading {
+  padding: 24px;
+  color: var(--fe-ink-muted);
+}
+
+.fe-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fe-profile-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--fe-primary-soft);
+  color: var(--fe-primary);
+  font-size: 13px;
+}
+
+.fe-profile-created {
+  color: var(--fe-ink-muted);
+}
+
+.fe-profile-expiry {
+  color: var(--fe-ink-muted);
+}
+
+.fe-profile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+
+.fe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.fe-field-wide {
+  grid-column: 1 / -1;
+}
+
+.fe-field label {
+  font-size: 13px;
+  color: var(--fe-ink-muted);
+}
+
+.fe-profile-actions {
+  display: flex;
+  gap: 8px;
+}

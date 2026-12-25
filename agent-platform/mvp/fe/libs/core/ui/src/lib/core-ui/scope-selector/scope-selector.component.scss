@@ -1,0 +1,24 @@
+.fe-scope-selector {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fe-scope-icon {
+  color: var(--fe-ink-muted);
+}
+
+.fe-scope-select {
+  min-width: 180px;
+}
+
+@media (max-width: 768px) {
+  .fe-scope-selector {
+    width: 100%;
+  }
+
+  .fe-scope-select {
+    min-width: 0;
+    width: 100%;
+  }
+}

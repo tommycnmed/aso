@@ -1,0 +1,82 @@
+<nz-drawer
+  [nzVisible]="!!target()"
+  [nzTitle]="title()"
+  [nzWidth]="720"
+  (nzOnClose)="closed.emit()"
+>
+  <ng-container *nzDrawerContent>
+    <p class="fe-bd-hint">
+      Mỗi lần hệ thống ngoài đẩy dữ liệu qua API là một lô (version). Xóa lô hoặc bản ghi là
+      <strong>xóa mềm</strong> — dữ liệu bị ẩn khỏi kho và AI agent nhưng vẫn được lưu để đối soát.
+    </p>
+
+    <div class="fe-bd-toolbar">
+      <span class="fe-bd-count">{{ total() }} lô</span>
+    </div>
+
+    <nz-table
+      [nzData]="batches()"
+      [nzLoading]="loading()"
+      [nzFrontPagination]="false"
+      [nzTotal]="total()"
+      [nzPageIndex]="page()"
+      [nzPageSize]="pageSize()"
+      (nzPageIndexChange)="onPage($event)"
+      nzNoResult="Dataset chưa có lô nào"
+      nzSize="small"
+    >
+      <thead>
+        <tr>
+          <th nzWidth="90px">Version</th>
+          <th nzWidth="120px" nzAlign="right">Số bản ghi</th>
+          <th>Nhận lúc</th>
+          <th nzWidth="110px" nzAlign="right"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (batch of batches(); track batch.id) {
+          <tr>
+            <td><span class="fe-bd-version">v{{ batch.version }}</span></td>
+            <td nzAlign="right">{{ fmtNumber(batch.recordCount) }}</td>
+            <td>{{ fmtDateTime(batch.receivedAt) }}</td>
+            <td nzAlign="right">
+              <a
+                nz-button
+                nzType="link"
+                nzSize="small"
+                (click)="openRecords(batch)"
+                title="Xem bản ghi của lô"
+              >
+                <span nz-icon nzType="eye"></span>
+              </a>
+              @if (canDelete) {
+                <a
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  nzDanger
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'Xóa lô v' + batch.version + ' (' + batch.recordCount + ' bản ghi)?'"
+                  nzOkText="Xóa"
+                  nzCancelText="Huỷ"
+                  [nzOkDanger]="true"
+                  (nzOnConfirm)="deleteBatch(batch)"
+                  [nzLoading]="deletingId() === batch.id"
+                  title="Xóa lô"
+                >
+                  <span nz-icon nzType="delete"></span>
+                </a>
+              }
+            </td>
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-drawer>
+
+<fe-data-hub-records-drawer
+  [target]="recordsTarget()"
+  (closed)="recordsTarget.set(null)"
+  (changed)="onRecordsChanged()"
+></fe-data-hub-records-drawer>

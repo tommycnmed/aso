@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đăng nhập và giao diện chung – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html" class="on" aria-current="page">1. Đăng nhập và giao diện chung</a><div class="sub"><a href="#m1">Đăng nhập</a><a href="#m2">Lỗi đăng nhập</a><a href="#m3">Bố cục màn hình</a><a href="#m4">Phân quyền menu theo vai trò</a><a href="#m5">Giao diện tối</a><a href="#m6">Đăng xuất</a></div>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Đăng nhập và giao diện chung</h1>
+<p class="who">Dành cho: Mọi người</p>
+<section id="m1">
+<h2>Đăng nhập</h2>
+<p>Mở địa chỉ hệ thống do quản trị viên cung cấp bằng Chrome, Edge hoặc Safari.</p><figure><a href="images/dang-nhap.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dang-nhap.png" width="1650" height="960" style="max-width:min(100%,1000px)" alt="Trang đăng nhập" loading="lazy"></a><figcaption>Trang đăng nhập</figcaption></figure><ol class="marks"><li>Nhập tên đăng nhập hoặc email.</li><li>Nhập mật khẩu. Bấm hình con mắt để xem lại chữ vừa gõ.</li><li>Bấm <b>Đăng nhập</b>.</li><li>Đổi ngôn ngữ trang đăng nhập (Tiếng Việt / English).</li></ol><p class="note">Tài khoản do quản trị viên vừa tạo sẽ được yêu cầu đổi mật khẩu ở lần đăng nhập đầu tiên.</p>
+</section>
+<section id="m2">
+<h2>Lỗi đăng nhập</h2>
+<figure><a href="images/dang-nhap-sai.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dang-nhap-sai.png" width="1650" height="960" style="max-width:min(100%,1000px)" alt="Thông báo khi sai tên đăng nhập hoặc mật khẩu" loading="lazy"></a><figcaption>Thông báo khi sai tên đăng nhập hoặc mật khẩu</figcaption></figure><ol class="marks"><li>Thông báo lỗi hiện ngay dưới ô tên đăng nhập.</li></ol><ul><li>Kiểm tra phím Caps Lock và bộ gõ tiếng Việt: bộ gõ đang bật có thể làm sai mật khẩu.</li><li>Nhập sai nhiều lần liên tiếp, tài khoản có thể bị khoá tạm. Chờ ít phút rồi thử lại.</li><li>Quên mật khẩu: liên hệ quản trị viên để được cấp lại.</li></ul>
+</section>
+<section id="m3">
+<h2>Bố cục màn hình</h2>
+<figure><a href="images/khung.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/khung.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Khung giao diện chung của mọi trang" loading="lazy"></a><figcaption>Khung giao diện chung của mọi trang</figcaption></figure><ol class="marks"><li><b>Menu chính.</b> Các mục hiển thị theo quyền của tài khoản.</li><li><b>Vùng làm việc.</b> Nội dung của mục đang chọn.</li><li>Đổi giao diện sáng / tối.</li><li>Đổi ngôn ngữ của khung giao diện.</li><li>Tên của bạn; bấm vào để đăng xuất.</li><li>Thu gọn hoặc mở rộng menu.</li></ol>
+</section>
+<section id="m4">
+<h2>Phân quyền menu theo vai trò</h2>
+<div class="row"><figure><a href="images/menu-nhan-vien.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/menu-nhan-vien.png" width="354" height="668" style="max-width:min(100%,236px)" alt="Nhân viên" loading="lazy"></a><figcaption>Nhân viên</figcaption></figure><figure><a href="images/menu-quan-ly.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/menu-quan-ly.png" width="354" height="668" style="max-width:min(100%,236px)" alt="Quản lý phòng ban" loading="lazy"></a><figcaption>Quản lý phòng ban</figcaption></figure><figure><a href="images/menu-quan-tri.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/menu-quan-tri.png" width="354" height="668" style="max-width:min(100%,236px)" alt="Quản trị tập đoàn" loading="lazy"></a><figcaption>Quản trị tập đoàn</figcaption></figure></div><div class="tw"><table><thead><tr><th>Mục</th><th>Nhân viên</th><th>Quản lý phòng ban</th><th>Quản trị công ty con</th><th>Quản trị tập đoàn</th></tr></thead><tbody><tr><td>Dashboard, Báo cáo, Skill của tôi</td><td>Có</td><td>Có</td><td>Có</td><td>Có</td></tr><tr><td>Tổ chức</td><td>–</td><td>Có</td><td>Có</td><td>Có</td></tr><tr><td>Kho dữ liệu, Audit</td><td>–</td><td>–</td><td>Có mục, chưa có dữ liệu</td><td>Có</td></tr><tr><td>Kết nối AI, Skill AI</td><td>–</td><td>–</td><td>–</td><td>Có</td></tr></tbody></table></div><p class="note warn">Trong phiên bản hiện tại, Quản trị công ty con thấy mục Kho dữ liệu và Audit nhưng hệ thống chưa cấp quyền đọc dữ liệu, nên các trang này hiển thị trống.</p><p class="note">Nếu cần dùng một mục không có trong menu, liên hệ quản trị viên để được cấp quyền.</p>
+</section>
+<section id="m5">
+<h2>Giao diện tối</h2>
+<figure><a href="images/giao-dien-toi.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/giao-dien-toi.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Màn hình ở chế độ tối" loading="lazy"></a><figcaption>Màn hình ở chế độ tối</figcaption></figure><ol class="marks"><li>Bấm để chuyển giữa giao diện sáng và tối. Hệ thống lưu lựa chọn cho lần sau.</li></ol>
+</section>
+<section id="m6">
+<h2>Đăng xuất</h2>
+<figure><a href="images/dang-xuat.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dang-xuat.png" width="690" height="243" style="max-width:min(100%,460px)" alt="Đăng xuất khỏi hệ thống" loading="lazy"></a><figcaption>Đăng xuất khỏi hệ thống</figcaption></figure><ol class="marks"><li>Đưa chuột vào tên của bạn ở góc phải.</li><li>Chọn <b>Đăng xuất</b>. Cần đăng xuất sau khi sử dụng trên máy dùng chung.</li></ol>
+</section>
+<div class="pager"><span></span><span><a href="02-dashboard.html">Dashboard và trợ lý AI →</a></span></div>
+</main>
+</div>
+</body>
+</html>

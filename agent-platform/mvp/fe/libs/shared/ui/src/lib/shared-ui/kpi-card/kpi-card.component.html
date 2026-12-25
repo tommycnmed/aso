@@ -1,0 +1,23 @@
+<div class="fe-kpi-card">
+  <div class="fe-kpi-top">
+    <span class="fe-kpi-icon" [ngStyle]="{ background: iconColor + '1a', color: iconColor }">
+      <span nz-icon [nzType]="icon"></span>
+    </span>
+    <span class="fe-kpi-title">{{ title }}</span>
+    <span class="fe-kpi-action">
+      <ng-content select="[kpi-action]"></ng-content>
+    </span>
+  </div>
+  <div class="fe-kpi-value">
+    {{ value }}<span class="fe-kpi-unit" *ngIf="unit">{{ unit }}</span>
+  </div>
+  <div class="fe-kpi-footer">
+    @if (change !== null && change !== undefined) {
+      <span class="fe-kpi-change" [class.up]="isUp" [class.down]="!isUp">
+        <span nz-icon [nzType]="isUp ? 'arrow-up' : 'arrow-down'"></span>
+        {{ fmtChange(change) }}%
+      </span>
+      <span class="fe-kpi-vs">so với kỳ trước</span>
+    }
+  </div>
+</div>

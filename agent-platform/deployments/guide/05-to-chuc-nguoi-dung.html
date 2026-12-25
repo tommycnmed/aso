@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý tổ chức và người dùng – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html" class="on" aria-current="page">5. Quản lý tổ chức và người dùng</a><div class="sub"><a href="#m1">Hồ sơ công ty</a><a href="#m2">Công ty con</a><a href="#m3">Danh sách người dùng</a><a href="#m4">Thêm người dùng</a><a href="#m5">Sửa, khoá, xoá người dùng</a></div>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Quản lý tổ chức và người dùng</h1>
+<p class="who">Dành cho: Quản trị, quản lý phòng ban</p>
+<section id="m1">
+<h2>Hồ sơ công ty</h2>
+<figure><a href="images/tc-tong-the.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-tong-the.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Mục Tổ chức" loading="lazy"></a><figcaption>Mục Tổ chức</figcaption></figure><ol class="marks"><li>Cây tổ chức. Số trong ngoặc là số người. Bấm một đơn vị để xem riêng đơn vị đó.</li><li>Chuyển giữa Thông tin, Công ty con và Người dùng.</li><li>Lưu sau khi sửa hồ sơ.</li></ol>
+</section>
+<section id="m2">
+<h2>Công ty con</h2>
+<figure><a href="images/tc-cong-ty-con.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-cong-ty-con.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Danh sách công ty con" loading="lazy"></a><figcaption>Danh sách công ty con</figcaption></figure><ol class="marks"><li>Thêm công ty con mới.</li><li>Các thao tác trên từng công ty con.</li></ol>
+</section>
+<section id="m3">
+<h2>Danh sách người dùng</h2>
+<figure><a href="images/tc-nguoi-dung.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-nguoi-dung.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Người dùng của toàn công ty" loading="lazy"></a><figcaption>Người dùng của toàn công ty</figcaption></figure><ol class="marks"><li>Tìm theo tên, email; lọc theo phòng ban hoặc công ty con.</li><li>Thêm người dùng.</li><li>Vai trò, phòng ban và trạng thái của từng người.</li></ol>
+</section>
+<section id="m4">
+<h2>Thêm người dùng</h2>
+<figure><a href="images/tc-them-nguoi.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-them-nguoi.png" width="828" height="921" style="max-width:min(100%,560px)" alt="Cửa sổ thêm người dùng" loading="lazy"></a><figcaption>Cửa sổ thêm người dùng</figcaption></figure><ol class="marks"><li>Họ tên.</li><li>Email. Nếu bỏ trống tên đăng nhập, email sẽ là tên đăng nhập.</li><li>Vai trò, xem bảng bên dưới.</li><li>Phòng ban, quyết định dashboard và dữ liệu được xem.</li><li>Công ty con. Bỏ trống nếu thuộc cấp tập đoàn.</li><li>Bấm <b>Lưu</b>.</li></ol><div class="tw"><table><thead><tr><th>Vai trò</th><th>Quyền chính</th></tr></thead><tbody><tr><td>Thành viên</td><td>Xem dashboard, lập và duyệt báo cáo của phòng mình</td></tr><tr><td>Quản lý phòng ban</td><td>Như thành viên, thêm quản lý người dùng trong phòng</td></tr><tr><td>Quản trị công ty con</td><td>Quản lý người dùng trong công ty con</td></tr><tr><td>Quản trị tập đoàn</td><td>Toàn quyền</td></tr></tbody></table></div><figure><a href="images/tc-mat-khau-tam.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-mat-khau-tam.png" width="828" height="566" style="max-width:min(100%,560px)" alt="Mật khẩu tạm sau khi tạo" loading="lazy"></a><figcaption>Mật khẩu tạm sau khi tạo</figcaption></figure><ol class="marks"><li>Sao chép và gửi riêng cho người dùng. Họ sẽ phải đổi mật khẩu ở lần đăng nhập đầu.</li></ol><p class="note warn">Mật khẩu tạm cần được sao chép trước khi đóng cửa sổ.</p>
+</section>
+<section id="m5">
+<h2>Sửa, khoá, xoá người dùng</h2>
+<figure><a href="images/tc-thao-tac.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/tc-thao-tac.png" width="1035" height="543" style="max-width:min(100%,690px)" alt="Thao tác trên từng người" loading="lazy"></a><figcaption>Thao tác trên từng người</figcaption></figure><ol class="marks"><li>Sửa thông tin, vai trò, phòng ban.</li><li>Khoá: người đó không đăng nhập được nữa nhưng hồ sơ vẫn còn. Có thể mở lại.</li><li>Xoá: gỡ tài khoản khỏi hệ thống.</li></ol><p class="note">Với nhân viên nghỉ việc, nên <b>khoá</b> tài khoản để giữ hồ sơ; chỉ xoá khi không còn nhu cầu lưu trữ.</p>
+</section>
+<div class="pager"><span><a href="04-skill-va-claude.html">← Skill của tôi và kết nối Claude</a></span><span><a href="06-kho-du-lieu.html">Quản lý kho dữ liệu →</a></span></div>
+</main>
+</div>
+</body>
+</html>

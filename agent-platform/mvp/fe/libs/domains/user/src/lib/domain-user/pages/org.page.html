@@ -1,0 +1,52 @@
+<div class="page-container">
+  <div class="page-header fe-org-header">
+    <h2 class="page-title">Tổ chức, phòng ban &amp; người dùng</h2>
+    <span class="fe-org-hint">
+      Cây tổ chức: công ty → công ty con → 7 phòng ban. Chọn một đơn vị để xem chi tiết.
+    </span>
+  </div>
+
+  <div class="fe-org-layout">
+    <div class="fe-org-tree">
+      @if (loadingTree() && !treeNodes().length) {
+        <div class="fe-org-loading">Đang tải cây tổ chức…</div>
+      }
+      @for (renderKey of treeRenderKeys(); track renderKey) {
+        <nz-tree [nzData]="treeNodes()" (nzClick)="onTreeClick($event.node)"></nz-tree>
+      }
+    </div>
+
+    <div class="fe-org-main">
+      @if (selected(); as unit) {
+        <nz-tabs [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabIndexChange($event)">
+          @for (tab of tabs(); track tab.key) {
+            <nz-tab [nzTitle]="tab.label"></nz-tab>
+          }
+        </nz-tabs>
+
+        @switch (activeTab()) {
+          @case ('profile') {
+            <fe-org-profile-panel
+              [unitType]="unit.type"
+              [unitId]="unit.type === 'sub_tenant' ? unit.id : null"
+              [canEdit]="isAdmin"
+              (saved)="loadTree()"
+            ></fe-org-profile-panel>
+          }
+          @case ('sub-tenants') {
+            <fe-org-sub-tenants-panel (changed)="loadTree()"></fe-org-sub-tenants-panel>
+          }
+          @default {
+            <fe-org-users-panel
+              [scope]="userScope()"
+              [scopeName]="unit.name"
+              (changed)="loadTree()"
+            ></fe-org-users-panel>
+          }
+        }
+      } @else {
+        <div class="fe-org-loading">Chưa có dữ liệu tổ chức.</div>
+      }
+    </div>
+  </div>
+</div>

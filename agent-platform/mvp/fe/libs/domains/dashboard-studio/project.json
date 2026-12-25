@@ -1,0 +1,21 @@
+{
+  "name": "dashboard-studio",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/dashboard-studio/src",
+  "prefix": "fe",
+  "projectType": "library",
+  "tags": ["scope:fe-domain-dashboard-studio", "type:domain"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/domains/dashboard-studio/jest.config.ts",
+        "tsConfig": "libs/domains/dashboard-studio/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

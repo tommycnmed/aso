@@ -1,0 +1,44 @@
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "rootDir": ".",
+    "sourceMap": true,
+    "declaration": false,
+    "moduleResolution": "node",
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "es2015",
+    "module": "esnext",
+    "lib": ["es2020", "dom"],
+    "skipLibCheck": true,
+    "skipDefaultLibCheck": true,
+    "baseUrl": ".",
+    "paths": {
+      "@fe/core-auth": ["libs/core/auth/src/index.ts"],
+      "@fe/core-config": ["libs/core/config/src/index.ts"],
+      "@fe/core-http": ["libs/core/http/src/index.ts"],
+      "@fe/core-i18n": ["libs/core/i18n/src/index.ts"],
+      "@fe/core-models": ["libs/core/models/src/index.ts"],
+      "@fe/core-tenant": ["libs/core/tenant/src/index.ts"],
+      "@fe/core-ui": ["libs/core/ui/src/index.ts"],
+      "@fe/domain-agent": ["libs/domains/agent/src/index.ts"],
+      "@fe/domain-ai": ["libs/domains/ai/src/index.ts"],
+      "@fe/domain-audit": ["libs/domains/audit/src/index.ts"],
+      "@fe/domain-dashboard-studio": [
+        "libs/domains/dashboard-studio/src/index.ts"
+      ],
+      "@fe/domain-data-hub": ["libs/domains/data-hub/src/index.ts"],
+      "@fe/domain-skill-hub": ["libs/domains/skill-hub/src/index.ts"],
+      "@fe/domain-report": ["libs/domains/report/src/index.ts"],
+      "@fe/domain-user": ["libs/domains/user/src/index.ts"],
+      "@fe/shared-dashboard-runtime": [
+        "libs/shared/dashboard-runtime/src/index.ts"
+      ],
+      "@fe/shared-ui": ["libs/shared/ui/src/index.ts"],
+      "@fe/shared-utils": ["libs/shared/utils/src/index.ts"],
+      "@fe/shared-validators": ["libs/shared/validators/src/index.ts"]
+    }
+  },
+  "exclude": ["node_modules", "tmp"]
+}

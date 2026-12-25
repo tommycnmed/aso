@@ -1,0 +1,73 @@
+<nz-layout class="fe-shell">
+  <nz-sider
+    [nzWidth]="236"
+    [nzCollapsedWidth]="80"
+    nzCollapsible
+    nzBreakpoint="lg"
+    [nzTheme]="theme.isDark() ? 'dark' : 'light'"
+    class="fe-shell-sider"
+  >
+    <div class="fe-shell-logo">
+      <span class="fe-shell-logo-badge">{{ logo }}</span>
+      <span class="fe-shell-logo-title">{{ title }}</span>
+    </div>
+    <ul nz-menu nzMode="inline" [nzTheme]="theme.isDark() ? 'dark' : 'light'" class="fe-shell-menu">
+      @for (item of navItems(); track item.routerLink) {
+        <li
+          nz-menu-item
+          [routerLink]="item.routerLink"
+          routerLinkActive="ant-menu-item-selected"
+        >
+          <span nz-icon [nzType]="item.icon"></span>
+          <span>{{ item.label }}</span>
+        </li>
+      }
+    </ul>
+  </nz-sider>
+
+  <nz-layout>
+    <nz-header class="fe-shell-header">
+      <div class="fe-shell-header-left">
+        <ng-content select="[shell-actions]"></ng-content>
+      </div>
+      <div class="fe-shell-header-right">
+        <button
+          type="button"
+          class="fe-theme-toggle"
+          [attr.aria-label]="(theme.isDark() ? 'shell.theme.toLight' : 'shell.theme.toDark') | translate"
+          (click)="theme.toggle()"
+        >
+          <span nz-icon [nzType]="theme.isDark() ? 'sun' : 'moon'"></span>
+        </button>
+
+        <a nz-dropdown [nzDropdownMenu]="langMenu" class="fe-lang-switch">
+          <span nz-icon nzType="global"></span>
+          <span> {{ currentLang() | uppercase }}</span>
+        </a>
+        <nz-dropdown-menu #langMenu="nzDropdownMenu">
+          <ul nz-menu nzSelectable>
+            <li nz-menu-item tabindex="0" (click)="setLang('vi')" (keyup.enter)="setLang('vi')">Tiếng Việt</li>
+            <li nz-menu-item tabindex="0" (click)="setLang('en')" (keyup.enter)="setLang('en')">English</li>
+          </ul>
+        </nz-dropdown-menu>
+
+        <a nz-dropdown [nzDropdownMenu]="userMenu" class="fe-user-chip">
+          <nz-avatar nzSize="small" nzIcon="user"></nz-avatar>
+          <span class="fe-user-name">{{ auth.user()?.name }}</span>
+        </a>
+        <nz-dropdown-menu #userMenu="nzDropdownMenu">
+          <ul nz-menu nzSelectable>
+            <li nz-menu-item tabindex="0" (click)="logout()" (keyup.enter)="logout()">
+              <span nz-icon nzType="logout"></span>
+              <span> {{ 'shell.logout' | translate }}</span>
+            </li>
+          </ul>
+        </nz-dropdown-menu>
+      </div>
+    </nz-header>
+
+    <nz-content class="fe-shell-content">
+      <router-outlet></router-outlet>
+    </nz-content>
+  </nz-layout>
+</nz-layout>

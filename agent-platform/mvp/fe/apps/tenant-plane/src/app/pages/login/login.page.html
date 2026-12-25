@@ -1,0 +1,36 @@
+<div class="fe-login">
+  <div class="fe-login-card">
+    <div class="fe-login-logo">
+      <span class="fe-login-badge">C</span>
+      <h1>CN MED</h1>
+      <p>Điều hành tổ chức với đội AI Agent</p>
+    </div>
+
+    @if (!isOidc) {
+      <div class="fe-login-form">
+        <label for="email">Email</label>
+        <input id="email" nz-input [(ngModel)]="email" placeholder="admin@cnmed.example" />
+        <label for="password">Mật khẩu</label>
+        <input id="password" nz-input type="password" [(ngModel)]="password" (keyup.enter)="login()" />
+        <button nz-button nzType="primary" nzBlock [nzLoading]="loading()" (click)="login()">
+          Đăng nhập
+        </button>
+      </div>
+
+      <div class="fe-login-hint">
+        <div class="fe-hint-title">Tài khoản demo (mật khẩu: demo123)</div>
+        @for (acc of demoAccounts; track acc.id) {
+          <button class="fe-hint-acc" type="button" (click)="fill(acc.email)">
+            <span nz-icon nzType="user"></span>
+            {{ acc.email }}
+          </button>
+        }
+      </div>
+    } @else {
+      <button nz-button nzType="primary" nzBlock [nzLoading]="loading()" (click)="login()">
+        Đăng nhập bằng Keycloak
+      </button>
+    }
+
+  </div>
+</div>

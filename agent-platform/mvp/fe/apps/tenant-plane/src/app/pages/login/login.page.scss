@@ -1,0 +1,84 @@
+.fe-login {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--fe-primary-soft) 0%, var(--fe-bg) 100%);
+  padding: 24px;
+}
+
+.fe-login-card {
+  width: 400px;
+  background: var(--fe-surface);
+  border-radius: 16px;
+  padding: 32px;
+  box-shadow: 0 10px 30px rgb(15 23 42 / 0.08);
+}
+
+.fe-login-logo {
+  text-align: center;
+  margin-bottom: 24px;
+}
+
+.fe-login-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  background: var(--fe-primary);
+  color: #fff;
+  font-size: 22px;
+  font-weight: 700;
+}
+
+.fe-login-logo h1 {
+  font-size: 20px;
+  margin: 12px 0 4px;
+}
+
+.fe-login-logo p {
+  color: var(--fe-ink-muted);
+  margin: 0;
+  font-size: 13px;
+}
+
+.fe-login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fe-login-form label {
+  font-size: 13px;
+  color: var(--fe-ink-muted);
+  margin-top: 4px;
+}
+
+.fe-login-hint {
+  margin-top: 20px;
+  border-top: 1px solid var(--fe-border);
+  padding-top: 14px;
+}
+
+.fe-hint-title {
+  font-size: 12px;
+  color: var(--fe-ink-faint);
+  margin-bottom: 8px;
+}
+
+.fe-hint-acc {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  margin-bottom: 4px;
+  border: 1px solid var(--fe-border);
+  border-radius: 6px;
+  background: var(--fe-bg);
+  color: var(--fe-ink);
+  font-size: 13px;
+  cursor: pointer;
+}

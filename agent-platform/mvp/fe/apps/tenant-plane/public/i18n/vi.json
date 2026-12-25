@@ -1,0 +1,39 @@
+{
+  "shell": {
+    "logout": "Đăng xuất",
+    "theme": {
+      "toDark": "Chuyển sang giao diện tối",
+      "toLight": "Chuyển sang giao diện sáng"
+    }
+  },
+  "scope": {
+    "all": "Tất cả phạm vi"
+  },
+  "status": {
+    "active": "Hoạt động",
+    "running": "Đang chạy",
+    "success": "Thành công",
+    "approved": "Đã duyệt",
+    "connected": "Đã kết nối",
+    "published": "Đã xuất bản",
+    "inactive": "Không hoạt động",
+    "ended": "Đã kết thúc",
+    "draft": "Nháp",
+    "locked": "Đã khóa",
+    "paused": "Tạm dừng",
+    "disabled": "Tắt",
+    "rejected": "Từ chối",
+    "pending": "Chờ duyệt",
+    "syncing": "Đang đồng bộ",
+    "not_connected": "Chưa kết nối",
+    "push": "Nhận qua API",
+    "processing": "Đang xử lý",
+    "warning": "Cảnh báo",
+    "error": "Lỗi",
+    "failed": "Thất bại",
+    "exception": "Ngoại lệ",
+    "disconnected": "Mất kết nối",
+    "completed": "Hoàn thành",
+    "cancelled": "Đã hủy"
+  }
+}

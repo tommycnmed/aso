@@ -1,0 +1,210 @@
+<div class="page-container">
+  <div class="fe-conn-header">
+    <div>
+      <h2 class="page-title">Kết nối AI theo phòng ban</h2>
+      <p class="fe-conn-sub">
+        Thêm API key và chọn model cho từng provider (OpenCode Go/Zen, DeepSeek, Anthropic, OpenAI, Gemini, Kimi...).
+        Hỏi đáp trên dashboard dùng đúng kết nối AI của phòng ban người hỏi; phòng ban chưa cấu hình sẽ kế thừa
+        công ty con → toàn công ty.
+      </p>
+    </div>
+    @if (canManage()) {
+      <button nz-button nzType="primary" (click)="openCreate()">
+        <span nz-icon nzType="plus"></span> Thêm kết nối AI
+      </button>
+    }
+  </div>
+
+  <div class="fe-conn-filters">
+    @if (isAdmin()) {
+      <nz-select
+        class="fe-conn-filter"
+        nzAllowClear
+        nzPlaceHolder="Toàn bộ công ty con"
+        [(ngModel)]="filterSubTenantId"
+        (ngModelChange)="reload()"
+      >
+        @for (s of subTenants(); track s.id) {
+          <nz-option [nzValue]="s.id" [nzLabel]="s.name"></nz-option>
+        }
+      </nz-select>
+    }
+    <nz-select
+      class="fe-conn-filter"
+      nzAllowClear
+      nzPlaceHolder="Toàn bộ phòng ban"
+      [(ngModel)]="filterDepartmentCode"
+      (ngModelChange)="reload()"
+      [nzDisabled]="!isAdmin() && !isSubAdmin()"
+    >
+      @for (d of departments; track d.code) {
+        <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+      }
+    </nz-select>
+  </div>
+
+  @if (effective(); as eff) {
+    <div class="fe-conn-effective" [class.is-on]="eff.isConfigured">
+      <span nz-icon nzType="robot"></span>
+      <div class="fe-conn-effective-body">
+        <strong>AI trả lời hỏi đáp cho phạm vi đang xem:</strong>
+        <span>{{ eff.sourceLabel }}</span>
+        @if (eff.providerCode && eff.model) {
+          <nz-tag nzColor="processing">{{ eff.providerName || eff.providerCode }} · {{ eff.model }}</nz-tag>
+        }
+      </div>
+    </div>
+  }
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="rows()"
+    [loading]="loading()"
+    [showPagination]="false"
+    [rowActions]="actionsTpl"
+    emptyText="Chưa có kết nối AI — thêm API key của provider để đội agent trả lời hỏi đáp"
+  ></fe-data-table>
+
+  <ng-template #lastTestTpl let-row>
+    @if (row['lastTestStatus'] === 'success') {
+      <nz-tag nzColor="success">OK</nz-tag>
+      <span class="fe-conn-muted">{{ row['lastTestedAtUtc'] | date: 'dd/MM HH:mm' }}</span>
+    } @else if (row['lastTestStatus'] === 'failed') {
+      <nz-tag nzColor="error">Lỗi</nz-tag>
+      <span class="fe-conn-muted">{{ row['lastTestMessage'] }}</span>
+    } @else {
+      <span class="fe-conn-muted">Chưa kiểm tra</span>
+    }
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    @if (row['isManageable']) {
+      <a
+        nz-button
+        nzType="link"
+        nzSize="small"
+        [nzLoading]="testingId() === row['id']"
+        (click)="test(row)"
+        title="Kiểm tra kết nối"
+      >
+        <span nz-icon nzType="experiment"></span>
+      </a>
+      <a nz-button nzType="link" nzSize="small" (click)="openEdit(row)" title="Sửa">
+        <span nz-icon nzType="edit"></span>
+      </a>
+      <a
+        nz-button
+        nzType="link"
+        nzSize="small"
+        nz-popconfirm
+        nzPopconfirmTitle="Xoá kết nối AI này?"
+        (nzOnConfirm)="remove(row)"
+        title="Xoá"
+      >
+        <span nz-icon nzType="delete"></span>
+      </a>
+    } @else {
+      <nz-tag>Kế thừa</nz-tag>
+    }
+  </ng-template> 
+
+  <nz-modal
+    [(nzVisible)]="showModal"
+    [nzTitle]="form.id ? 'Sửa kết nối AI' : 'Thêm kết nối AI'"
+    (nzOnOk)="save()"
+    (nzOnCancel)="showModal = false"
+    [nzOkLoading]="saving()"
+    nzOkText="Lưu"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <div class="fe-form">
+        <label>Provider *</label>
+        <nz-select
+          nzShowSearch
+          nzPlaceHolder="Chọn nhà cung cấp AI"
+          [(ngModel)]="form.providerCode"
+          (ngModelChange)="onProviderChange($event)"
+        >
+          @for (p of catalog(); track p.code) {
+            <nz-option [nzValue]="p.code" [nzLabel]="p.displayName"></nz-option>
+          }
+        </nz-select>
+        @if (preset(); as p) {
+          @if (p.note) {
+            <div class="fe-conn-hint">{{ p.note }}</div>
+          }
+          @if (p.docsUrl) {
+            <div class="fe-conn-hint">Tài liệu: {{ p.docsUrl }}</div>
+          }
+        }
+
+        <label>Tên gợi nhớ *</label>
+        <input nz-input [(ngModel)]="form.label" placeholder="VD: Key DeepSeek phòng Marketing" />
+
+        <label>
+          API key
+          @if (form.id) {
+            <span class="fe-conn-hint-inline">(bỏ trống = giữ nguyên key hiện tại)</span>
+          }
+        </label>
+        <input
+          nz-input
+          type="password"
+          autocomplete="off"
+          [(ngModel)]="form.apiKey"
+          [placeholder]="preset()?.keyOptional ? 'Không bắt buộc với provider này' : (preset()?.apiKeyHint ?? 'Nhập API key')"
+        />
+
+        <label>Base URL (ghi đè khi dùng proxy/self-host)</label>
+        <input nz-input [(ngModel)]="form.baseUrl" placeholder="https://..." />
+
+        <label>Model mặc định</label>
+        <div class="fe-conn-model-row">
+          <input nz-input [(ngModel)]="form.defaultModel" placeholder="VD: deepseek-chat" />
+          @if (modelSuggestions().length) {
+            <a nz-dropdown [nzDropdownMenu]="modelMenu">Gợi ý</a>
+            <nz-dropdown-menu #modelMenu="nzDropdownMenu">
+              <ul nz-menu>
+                @for (m of modelSuggestions(); track m.id) {
+                  <li nz-menu-item (click)="form.defaultModel = m.id">{{ m.label }} ({{ m.id }})</li>
+                }
+              </ul>
+            </nz-dropdown-menu>
+          }
+        </div>
+
+        @if (isAdmin()) {
+          <label>Công ty con (bỏ trống = toàn công ty)</label>
+          <nz-select
+            nzAllowClear
+            nzPlaceHolder="Toàn công ty"
+            [(ngModel)]="form.subTenantId"
+            [nzDisabled]="!!form.id"
+          >
+            @for (s of subTenants(); track s.id) {
+              <nz-option [nzValue]="s.id" [nzLabel]="s.name"></nz-option>
+            }
+          </nz-select>
+        }
+
+        <label>Phòng ban (bỏ trống = dùng chung cho công ty con)</label>
+        <nz-select
+          nzAllowClear
+          nzPlaceHolder="Dùng chung"
+          [(ngModel)]="form.departmentCode"
+          [nzDisabled]="!!form.id || !!lockedDepartment()"
+        >
+          @for (d of departments; track d.code) {
+            <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+          }
+        </nz-select>
+
+        @if (form.id) {
+          <label>Đang bật</label>
+          <nz-switch [(ngModel)]="form.isEnabled"></nz-switch>
+        }
+      </div>
+    </ng-container>
+  </nz-modal>
+</div>

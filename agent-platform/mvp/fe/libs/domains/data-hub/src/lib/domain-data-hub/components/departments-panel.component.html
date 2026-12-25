@@ -1,0 +1,138 @@
+<div class="fe-panel">
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Dữ liệu theo phòng ban</h3>
+      <p class="fe-panel-hint">
+        Tích chọn một hoặc nhiều dataset (lọc theo phòng ban nếu cần) rồi thêm vào phòng ban
+        để AI agent dùng đúng phạm vi dữ liệu (nhận xét, tính toán, hỏi đáp) sau này.
+      </p>
+    </div>
+    <button nz-button (click)="load()">
+      <span nz-icon nzType="reload"></span> Tải lại
+    </button>
+  </div>
+
+  @if (!canEdit) {
+    <div class="fe-notice">Chỉ quản trị công ty được gán dữ liệu cho phòng ban.</div>
+  }
+
+  <div class="fe-dept-filter">
+    <nz-tag
+      class="fe-chip"
+      [nzColor]="filterCode() === null ? 'blue' : undefined"
+      (click)="toggleFilter(null)"
+    >
+      Tất cả ({{ rows().length }})
+    </nz-tag>
+    @for (dept of departments; track dept.code) {
+      <nz-tag
+        class="fe-chip"
+        [nzColor]="filterCode() === dept.code ? 'blue' : undefined"
+        (click)="toggleFilter(dept.code)"
+      >
+        {{ dept.label }} ({{ counts()[dept.code] ?? 0 }})
+      </nz-tag>
+    }
+  </div>
+
+  @if (canEdit) {
+    <div class="fe-bulk-bar">
+      <label
+        nz-checkbox
+        [nzChecked]="allVisibleSelected()"
+        [nzIndeterminate]="selectedCount() > 0 && !allVisibleSelected()"
+        (nzCheckedChange)="toggleSelectAllVisible()"
+      >
+        Chọn tất cả (đang hiển thị)
+      </label>
+
+      @if (selectedCount() > 0) {
+        <span class="fe-selected-count">Đã chọn {{ selectedCount() }} dataset</span>
+        <button nz-button nzType="primary" nzSize="small" (click)="openBulk()">
+          <span nz-icon nzType="plus"></span> Thêm vào phòng ban…
+        </button>
+        <button nz-button nzSize="small" (click)="clearSelection()">Bỏ chọn</button>
+      }
+    </div>
+  }
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="filteredRows()"
+    [loading]="loading()"
+    [showPagination]="false"
+    [rowActions]="editTpl"
+    emptyText="Chưa có dataset — đồng bộ dữ liệu trước ở tab Dữ liệu thu thập"
+  ></fe-data-table>
+
+  <ng-template #selectTpl let-row>
+    <label
+      nz-checkbox
+      [nzChecked]="isSelected(row)"
+      (nzCheckedChange)="toggleSelected(row, $event)"
+    ></label>
+  </ng-template>
+
+  <ng-template #departmentsTpl let-row>
+    @if (chipCodes(row).length) {
+      @for (code of chipCodes(row); track code) {
+        <nz-tag>{{ deptLabel(code) }}</nz-tag>
+      }
+    } @else {
+      <span class="fe-muted">—</span>
+    }
+  </ng-template>
+
+  <ng-template #editTpl let-row>
+    @if (canEdit) {
+      <a nz-button nzType="link" nzSize="small" (click)="openEdit(row)" title="Gán phòng ban">
+        <span nz-icon nzType="edit"></span>
+      </a>
+    }
+  </ng-template>
+
+  <nz-modal
+    [(nzVisible)]="editVisible"
+    nzTitle="Gán dữ liệu cho phòng ban"
+    (nzOnOk)="saveEdit()"
+    (nzOnCancel)="editVisible = false"
+    [nzOkLoading]="savingEdit"
+    nzOkText="Lưu"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <p class="fe-target">Dataset: <strong>{{ editTarget?.name }}</strong></p>
+      <nz-checkbox-group [(ngModel)]="editCodes">
+        <div class="fe-dept-checks">
+          @for (dept of departments; track dept.code) {
+            <label nz-checkbox [nzValue]="dept.code">{{ dept.label }}</label>
+          }
+        </div>
+      </nz-checkbox-group>
+    </ng-container>
+  </nz-modal>
+
+  <nz-modal
+    [(nzVisible)]="bulkVisible"
+    nzTitle="Thêm dataset vào phòng ban"
+    (nzOnOk)="saveBulk()"
+    (nzOnCancel)="bulkVisible = false"
+    [nzOkLoading]="savingBulk"
+    nzOkText="Thêm"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <p class="fe-target">
+        Áp dụng cho <strong>{{ selectedCount() }} dataset</strong> đã chọn — các phòng ban hiện có
+        được giữ nguyên, chỉ bổ sung thêm.
+      </p>
+      <nz-checkbox-group [(ngModel)]="bulkCodes">
+        <div class="fe-dept-checks">
+          @for (dept of departments; track dept.code) {
+            <label nz-checkbox [nzValue]="dept.code">{{ dept.label }}</label>
+          }
+        </div>
+      </nz-checkbox-group>
+    </ng-container>
+  </nz-modal>
+</div>

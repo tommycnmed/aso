@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nhật ký hoạt động và xử lý sự cố – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html" class="on" aria-current="page">8. Nhật ký hoạt động và xử lý sự cố</a><div class="sub"><a href="#m1">Tra cứu nhật ký</a><a href="#m2">Chi tiết một hoạt động</a><a href="#m3">Lỗi thường gặp</a><a href="#m4">Yêu cầu hỗ trợ</a></div>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Nhật ký hoạt động và xử lý sự cố</h1>
+<p class="who">Dành cho: Quản trị; phần hỏi đáp cho mọi người</p>
+<section id="m1">
+<h2>Tra cứu nhật ký</h2>
+<figure><a href="images/nk-danh-sach.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/nk-danh-sach.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Mục Audit" loading="lazy"></a><figcaption>Mục Audit</figcaption></figure><ol class="marks"><li>Tìm theo người thực hiện hoặc hành động.</li><li>Lọc theo kết quả thành công / thất bại.</li><li>Xem chi tiết một dòng.</li></ol><div class="tw"><table><thead><tr><th>Mã hành động</th><th>Ý nghĩa</th></tr></thead><tbody><tr><td><code>user.created</code>, <code>user.deleted</code></td><td>Thêm, xoá người dùng</td></tr><tr><td><code>report.sent</code>, <code>report.approved</code>, <code>report.rejected</code></td><td>Gửi, duyệt, từ chối báo cáo</td></tr><tr><td><code>connection.created</code>, <code>connection.sync_triggered</code></td><td>Thêm nguồn dữ liệu, chạy đồng bộ</td></tr><tr><td><code>ai.connection.created</code></td><td>Thêm kết nối AI</td></tr></tbody></table></div>
+</section>
+<section id="m2">
+<h2>Chi tiết một hoạt động</h2>
+<figure><a href="images/nk-chi-tiet.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/nk-chi-tiet.png" width="821" height="1350" style="max-width:min(100%,560px)" alt="Thông tin đầy đủ của một hoạt động" loading="lazy"></a><figcaption>Thông tin đầy đủ của một hoạt động</figcaption></figure>
+</section>
+<section id="m3">
+<h2>Lỗi thường gặp</h2>
+<div class="tw"><table><thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>Không thấy mục cần dùng trong menu</td><td>Bạn chưa được phân quyền. Liên hệ quản trị viên</td></tr><tr><td>Mở Dashboard nhưng không có trang nào</td><td>Phòng ban của bạn chưa được cấp dashboard. Liên hệ quản trị viên</td></tr><tr><td>Biểu đồ trống</td><td>Bấm <b>Đặt lại</b> để bỏ bộ lọc, sau đó bấm làm mới</td></tr><tr><td>Số liệu cũ</td><td>Quản trị viên xem thẻ <b>Luồng đồng bộ</b> trong Kho dữ liệu</td></tr><tr><td>AI trả lời có dòng “Chế độ demo”</td><td>Chưa nhập khoá AI, xem <a href="07-ket-noi-ai-va-skill.html">Kết nối AI</a></td></tr><tr><td>Không gửi lại được báo cáo bị từ chối</td><td>Sửa nội dung báo cáo trước rồi gửi lại</td></tr><tr><td>Tự quay về trang đăng nhập</td><td>Phiên làm việc đã hết hạn, đăng nhập lại</td></tr></tbody></table></div>
+</section>
+<section id="m4">
+<h2>Yêu cầu hỗ trợ</h2>
+<p>Khi báo lỗi, gửi quản trị viên các thông tin sau:</p><ul><li>Tên đăng nhập (không gửi mật khẩu).</li><li>Trang đang mở và thao tác vừa thực hiện.</li><li>Thời điểm xảy ra và ảnh chụp màn hình.</li></ul>
+</section>
+<div class="pager"><span><a href="07-ket-noi-ai-va-skill.html">← Kết nối AI và quản lý Skill</a></span><span><a href="09-trien-khai-docker.html">Cài đặt và vận hành bằng Docker →</a></span></div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triển khai trên server Linux – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html" class="on" aria-current="page">10. Triển khai trên server Linux</a><div class="sub"><a href="#m1">Chuẩn bị</a><a href="#m2">Cài Docker</a><a href="#m3">Đưa mã nguồn lên máy chủ</a><a href="#m4">Cấu hình</a><a href="#m5">Khởi động</a><a href="#m6">Cấu hình nginx và HTTPS</a><a href="#m7">Tường lửa</a><a href="#m8">Kiểm tra sau triển khai</a><a href="#m9">Sao lưu tự động</a><a href="#m10">Cập nhật phiên bản</a><a href="#m11">Xử lý lỗi trên server</a></div>
+</nav>
+</aside>
+<main>
+<h1>Triển khai trên server Linux</h1>
+<p class="who">Dành cho: Quản trị hệ thống</p>
+<section id="m1">
+<h2>Chuẩn bị</h2>
+<p>Các lệnh dưới đây dùng cho Ubuntu 22.04 hoặc 24.04, tài khoản có quyền <code>sudo</code>. Thay <code>app.congty.vn</code> bằng tên miền của công ty.</p><div class="tw"><table><thead><tr><th>Hạng mục</th><th>Yêu cầu</th></tr></thead><tbody><tr><td>CPU, bộ nhớ</td><td>Từ 4 nhân, 8 GB RAM</td></tr><tr><td>Ổ đĩa</td><td>Từ 40 GB SSD</td></tr><tr><td>Tên miền</td><td>Bản ghi A trỏ về địa chỉ IP của máy chủ</td></tr><tr><td>Cổng mở từ Internet</td><td>80, 443 và cổng SSH</td></tr></tbody></table></div><p>Kiểm tra tên miền đã trỏ đúng, kết quả phải là IP của máy chủ:</p><pre><code>getent hosts app.congty.vn</code></pre>
+</section>
+<section id="m2">
+<h2>Cài Docker</h2>
+<pre><code>sudo apt-get update
+sudo apt-get install -y ca-certificates curl git openssl
+sudo install -m 0755 -d /etc/apt/keyrings
+sudo curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o /etc/apt/keyrings/docker.asc
+sudo chmod a+r /etc/apt/keyrings/docker.asc
+echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/ubuntu $(. /etc/os-release &amp;&amp; echo "$VERSION_CODENAME") stable" | sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+sudo apt-get update
+sudo apt-get install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+sudo systemctl enable --now docker</code></pre><p>Cho phép tài khoản hiện tại dùng Docker, sau đó đăng xuất và đăng nhập lại SSH:</p><pre><code>sudo usermod -aG docker $USER</code></pre><p>Kiểm tra:</p><pre><code>docker version
+docker compose version</code></pre><p class="note">Với Debian, CentOS, Rocky Linux hoặc AlmaLinux, cài Docker theo <a href="https://docs.docker.com/engine/install/">docs.docker.com</a>. Các bước tiếp theo giống nhau, trừ lệnh cài nginx và certbot.</p>
+</section>
+<section id="m3">
+<h2>Đưa mã nguồn lên máy chủ</h2>
+<p>Cách 1: lấy từ kho mã.</p><pre><code>sudo mkdir -p /opt/cnmed &amp;&amp; sudo chown $USER /opt/cnmed
+git clone &lt;địa-chỉ-kho-mã> /opt/cnmed
+cd /opt/cnmed/agent-platform/deployments</code></pre><p>Cách 2: chép tệp nén từ máy cá nhân, khi máy chủ không truy cập được kho mã.</p><pre><code>scp cnmed.tar.gz &lt;tài-khoản>@&lt;máy-chủ>:/tmp/
+ssh &lt;tài-khoản>@&lt;máy-chủ>
+sudo mkdir -p /opt/cnmed &amp;&amp; sudo chown $USER /opt/cnmed
+tar xzf /tmp/cnmed.tar.gz -C /opt/cnmed
+cd /opt/cnmed/agent-platform/deployments</code></pre>
+</section>
+<section id="m4">
+<h2>Cấu hình</h2>
+<p>Tạo tệp <code>.env</code>, đặt tên miền và sinh mật khẩu ngẫu nhiên:</p><pre><code>cp .env.example .env
+sed -i 's#^PUBLIC_BASE_URL=.*#PUBLIC_BASE_URL=https://app.congty.vn#' .env
+for k in POSTGRES_PASSWORD RABBITMQ_PASSWORD STORAGE_SECRET_KEY KEYCLOAK_ADMIN_PASSWORD \
+         KEYCLOAK_USER_ADMIN_SECRET KEYCLOAK_INGEST_SECRET INITIAL_USER_PASSWORD; do
+  sed -i "s#^$k=.*#$k=$(openssl rand -hex 16)#" .env
+done
+chmod 600 .env</code></pre><p>Mở <code>nano .env</code> để kiểm tra và sửa các mục sau:</p><div class="tw"><table><thead><tr><th>Biến</th><th>Giá trị</th></tr></thead><tbody><tr><td><code>PUBLIC_BASE_URL</code></td><td>Địa chỉ người dùng truy cập, có <code>https://</code>, không có dấu / ở cuối</td></tr><tr><td><code>GATEWAY_BIND</code></td><td>Giữ <code>127.0.0.1</code>. Người dùng truy cập qua nginx, không truy cập thẳng cổng 5090</td></tr><tr><td><code>SEED_DEMO_DATA</code></td><td><code>true</code>: nạp dữ liệu mẫu để xem thử; <code>false</code>: hệ thống trống</td></tr><tr><td><code>INITIAL_USER_PASSWORD</code></td><td>Mật khẩu ban đầu của <code>admin</code> và các tài khoản tạo sẵn. Lưu vào trình quản lý mật khẩu</td></tr><tr><td><code>LARK_*</code>, <code>TIKTOK_*</code></td><td>Thông tin ứng dụng Lark, TikTok Shop; có thể bổ sung sau</td></tr></tbody></table></div><p class="note warn">Tên miền và mật khẩu được ghi vào hệ thống ở lần chạy đầu. Sửa <code>.env</code> sau đó không thay đổi các giá trị đã ghi. Không đưa tệp này lên kho mã.</p>
+</section>
+<section id="m5">
+<h2>Khởi động</h2>
+<pre><code>docker compose up -d --build
+docker compose ps -a
+curl http://127.0.0.1:5090/gateway-health</code></pre><ul><li>Lệnh cuối trả về <code>ok</code>.</li><li>Các dịch vụ <code>migrator</code>, <code>storage-init</code>, <code>storage-permission</code> có trạng thái <code>Exited (0)</code>; các dịch vụ còn lại là <code>Up</code>.</li><li>Các dịch vụ tự chạy lại khi máy chủ khởi động lại.</li></ul>
+</section>
+<section id="m6">
+<h2>Cấu hình nginx và HTTPS</h2>
+<ol class="steps"><li>Cài nginx và certbot:<pre><code>sudo apt-get install -y nginx certbot python3-certbot-nginx</code></pre></li><li>Tạo tệp cấu hình:<pre><code>sudo tee /etc/nginx/sites-available/cnmed > /dev/null &lt;&lt;'EOF'
+server {
+    listen 80;
+    server_name app.congty.vn;
+    client_max_body_size 100m;
+
+    location / {
+        proxy_pass http://127.0.0.1:5090;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Port $server_port;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_read_timeout 3600s;
+        proxy_buffering off;
+    }
+}
+EOF</code></pre></li><li>Kích hoạt và kiểm tra:<pre><code>sudo ln -s /etc/nginx/sites-available/cnmed /etc/nginx/sites-enabled/cnmed
+sudo nginx -t
+sudo systemctl reload nginx</code></pre></li><li>Cấp chứng chỉ HTTPS. Certbot tự sửa cấu hình nginx và tự gia hạn:<pre><code>sudo certbot --nginx -d app.congty.vn --redirect</code></pre></li><li>Kiểm tra địa chỉ đăng nhập. Trường <code>issuer</code> phải bắt đầu bằng <code>https://app.congty.vn</code>:<pre><code>curl -s https://app.congty.vn/sso/realms/platform/.well-known/openid-configuration</code></pre></li></ol>
+</section>
+<section id="m7">
+<h2>Tường lửa</h2>
+<pre><code>sudo ufw allow OpenSSH
+sudo ufw allow 'Nginx Full'
+sudo ufw enable
+sudo ufw status</code></pre><p class="note warn">Nếu SSH không dùng cổng 22, mở đúng cổng đó trước khi bật tường lửa, ví dụ <code>sudo ufw allow 2222/tcp</code>. Máy chủ thuê thường có thêm tường lửa trên trang quản lý của nhà cung cấp; cần mở cổng 80 và 443 ở đó.</p>
+</section>
+<section id="m8">
+<h2>Kiểm tra sau triển khai</h2>
+<ol class="steps"><li>Mở <code>https://app.congty.vn</code>, đăng nhập <code>admin</code> bằng <code>INITIAL_USER_PASSWORD</code>.</li><li>Thay mật khẩu các tài khoản tạo sẵn; khoá tài khoản mẫu không sử dụng trong mục <a href="05-to-chuc-nguoi-dung.html">Tổ chức</a>.</li><li>Kết nối nguồn dữ liệu trong <a href="06-kho-du-lieu.html">Kho dữ liệu</a> và nhập khoá trong <a href="07-ket-noi-ai-va-skill.html">Kết nối AI</a>.</li></ol><p>Trang quản trị Keycloak không mở ra Internet. Từ máy cá nhân, tạo đường hầm SSH rồi mở <code>http://localhost:8091/sso/admin/</code>:</p><pre><code>ssh -L 8091:127.0.0.1:8091 &lt;tài-khoản>@&lt;máy-chủ></code></pre><p class="note warn">Keycloak trong bộ triển khai chạy ở chế độ phát triển (<code>start-dev</code>), phù hợp chạy thử và dùng nội bộ. Trước khi vận hành chính thức, cần chuyển sang chế độ production với cơ sở dữ liệu riêng.</p>
+</section>
+<section id="m9">
+<h2>Sao lưu tự động</h2>
+<ol class="steps"><li>Tạo tệp <code>/opt/cnmed/sao-luu.sh</code>:<pre><code>#!/bin/bash
+set -euo pipefail
+umask 077
+D=/opt/cnmed-backup
+mkdir -p "$D"
+cd /opt/cnmed/agent-platform/deployments
+docker compose exec -T postgres pg_dump -U appcore -Fc appcore > "$D/cnmed-$(date +%F).dump"
+find "$D" -name 'cnmed-*.dump' -mtime +14 -delete</code></pre></li><li>Cấp quyền chạy và chạy thử:<pre><code>chmod +x /opt/cnmed/sao-luu.sh
+sudo /opt/cnmed/sao-luu.sh
+sudo ls -lh /opt/cnmed-backup</code></pre></li><li>Đặt lịch chạy 02:00 hằng ngày:<pre><code>echo '0 2 * * * root /opt/cnmed/sao-luu.sh' | sudo tee /etc/cron.d/cnmed-sao-luu</code></pre></li></ol><p>Tệp sao lưu cơ sở dữ liệu được giữ 14 ngày. Cần chép định kỳ sang máy khác. Tài khoản đăng nhập, kho file và khoá mã hoá được sao lưu theo <a href="09-trien-khai-docker.html#m6">mục Sao lưu và khôi phục</a>.</p>
+</section>
+<section id="m10">
+<h2>Cập nhật phiên bản</h2>
+<pre><code>cd /opt/cnmed/agent-platform/deployments
+sudo /opt/cnmed/sao-luu.sh
+for s in api web mcp migrator; do
+  docker tag cnmed-agent-platform-$s:latest cnmed-agent-platform-$s:truoc
+done
+git pull
+docker compose up -d --build
+docker image prune -f</code></pre><p>Cách quay lui: xem <a href="09-trien-khai-docker.html#m5">mục Cập nhật phiên bản</a>.</p>
+</section>
+<section id="m11">
+<h2>Xử lý lỗi trên server</h2>
+<div class="tw"><table><thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>permission denied khi gọi docker</td><td>Đăng xuất và đăng nhập lại SSH sau lệnh <code>usermod</code></td></tr><tr><td>Dựng image bị dừng, có chữ Killed</td><td>Thiếu bộ nhớ. Dựng lần lượt từng dịch vụ hoặc bổ sung swap</td></tr><tr><td>Certbot báo không xác thực được tên miền</td><td>Kiểm tra bản ghi A và cổng 80</td></tr><tr><td>nginx báo 502</td><td>Kiểm tra <code>docker compose ps -a</code> và <code>curl http://127.0.0.1:5090/gateway-health</code></td></tr><tr><td>Trang đăng nhập có địa chỉ http://</td><td>Kiểm tra các dòng <code>X-Forwarded-*</code> trong cấu hình nginx</td></tr><tr><td>Đăng nhập báo Invalid parameter: redirect_uri</td><td><code>PUBLIC_BASE_URL</code> khác tên miền đang mở. Sửa trong Keycloak, client <code>tenant-plane</code></td></tr><tr><td>Hết dung lượng ổ đĩa</td><td>Xem <code>docker system df</code>; xoá image cũ bằng <code>docker image prune -a</code> (xoá cả bản dùng để quay lui)</td></tr></tbody></table></div>
+</section>
+<div class="pager"><span><a href="09-trien-khai-docker.html">← Cài đặt và vận hành bằng Docker</a></span><span><a href="index.html">Về mục lục</a></span></div>
+</main>
+</div>
+</body>
+</html>

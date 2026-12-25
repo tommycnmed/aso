@@ -1,0 +1,22 @@
+<nz-modal
+  [nzVisible]="!!target()"
+  nzTitle="Gán dữ liệu cho phòng ban"
+  [nzOkLoading]="saving()"
+  (nzOnOk)="save()"
+  (nzOnCancel)="closed.emit()"
+  nzOkText="Lưu"
+  nzCancelText="Hủy"
+>
+  <ng-container *nzModalContent>
+    @if (target(); as t) {
+      <p class="fe-ad-target">Dataset: <strong>{{ t.name }}</strong></p>
+      <nz-checkbox-group [ngModel]="codes()" (ngModelChange)="onCodesChange($event)">
+        <div class="fe-ad-checks">
+          @for (dept of departments; track dept.code) {
+            <label nz-checkbox [nzValue]="dept.code">{{ dept.label }}</label>
+          }
+        </div>
+      </nz-checkbox-group>
+    }
+  </ng-container>
+</nz-modal>

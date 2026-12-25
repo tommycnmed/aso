@@ -1,0 +1,231 @@
+<div class="page-container">
+  <div class="page-header fe-rep-header">
+    <div>
+      <h2 class="page-title">Báo cáo</h2>
+      <p class="fe-rep-hint">
+        Báo cáo động theo phòng ban — tạo tay hoặc nhờ trợ lý AI trên dashboard, gửi cho phòng
+        ban khác xem và duyệt.
+      </p>
+    </div>
+    <div class="fe-rep-actions">
+      <button nz-button (click)="load()">
+        <span nz-icon nzType="reload"></span> Tải lại
+      </button>
+      <button nz-button nzType="primary" (click)="openCreate()">
+        <span nz-icon nzType="plus"></span> Tạo báo cáo
+      </button>
+    </div>
+  </div>
+
+  <nz-tabs [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabIndex($event)">
+    <nz-tab nzTitle="Tất cả"></nz-tab>
+    <nz-tab [nzTitle]="inboxTabTitle"></nz-tab>
+  </nz-tabs>
+  <ng-template #inboxTabTitle>
+    <span>Chờ tôi duyệt</span>
+    @if (inboxCount() > 0) {
+      <span class="fe-rep-count">{{ inboxCount() }}</span>
+    }
+  </ng-template>
+
+  <div class="fe-rep-filters">
+    <nz-input-group [nzPrefix]="searchIcon" class="fe-rep-search">
+      <input
+        nz-input
+        [(ngModel)]="search"
+        placeholder="Tìm theo tiêu đề / mô tả..."
+        (keyup.enter)="applyFilters()"
+        (blur)="applyFilters()"
+      />
+    </nz-input-group>
+    <ng-template #searchIcon><span nz-icon nzType="search"></span></ng-template>
+
+    @if (isAdmin()) {
+      <nz-select
+        [(ngModel)]="deptFilter"
+        nzAllowClear
+        nzPlaceHolder="Phòng ban sở hữu"
+        class="fe-rep-dept"
+        (ngModelChange)="applyFilters()"
+      >
+        @for (d of departments; track d.code) {
+          <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+        }
+      </nz-select>
+    }
+
+    <nz-select
+      [(ngModel)]="statusFilter"
+      nzAllowClear
+      nzPlaceHolder="Trạng thái"
+      class="fe-rep-status"
+      (ngModelChange)="applyFilters()"
+    >
+      @for (s of statusOptions; track s.value) {
+        <nz-option [nzValue]="s.value" [nzLabel]="s.label"></nz-option>
+      }
+    </nz-select>
+
+    <button nz-button (click)="resetFilters()">
+      <span nz-icon nzType="clear"></span> Xóa lọc
+    </button>
+  </div>
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="rows()"
+    [loading]="loading()"
+    [total]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    emptyText="Chưa có báo cáo nào"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+  ></fe-data-table>
+
+  <ng-template #titleTpl let-row>
+    <div class="fe-rep-title-cell">
+      <span class="fe-rep-title-text">{{ $any(row).title }}</span>
+      @if ($any(row).source === 'ai') {
+        <nz-tag nzColor="processing" class="fe-rep-tag-ai">AI</nz-tag>
+      }
+      @if ($any(row).version > 1) {
+        <span class="fe-rep-version" title="Số lần chỉnh sửa">v{{ $any(row).version }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #departmentTpl let-row>
+    <nz-tag>{{ departmentLabel($any(row).departmentCode) }}</nz-tag>
+  </ng-template>
+
+  <ng-template #sharesTpl let-row>
+    @if ($any(row).shares?.length) {
+      <div class="fe-rep-shares">
+        @for (share of $any(row).shares.slice(0, 3); track share.id) {
+          <nz-tag
+            [nzColor]="share.status === 'approved' ? 'success' : share.status === 'rejected' ? 'error' : 'processing'"
+            [title]="departmentLabel(share.toDepartmentCode) + ' · ' + (share.status === 'approved' ? 'Đã duyệt' : share.status === 'rejected' ? 'Từ chối: ' + (share.rejectReason || '') : 'Chờ duyệt')"
+          >
+            {{ departmentLabel(share.toDepartmentCode) }}
+            <span
+              nz-icon
+              [nzType]="share.status === 'approved' ? 'check-circle' : share.status === 'rejected' ? 'close-circle' : 'clock-circle'"
+            ></span>
+          </nz-tag>
+        }
+        @if ($any(row).shares.length > 3) {
+          <span class="fe-rep-more">+{{ $any(row).shares.length - 3 }}</span>
+        }
+      </div>
+    } @else {
+      <span class="fe-rep-muted">Chưa gửi</span>
+    }
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <a nz-button nzType="link" nzSize="small" (click)="openDetail($any(row).id)" title="Xem chi tiết">
+      <span nz-icon nzType="eye"></span>
+    </a>
+    @if ($any(row).canEdit) {
+      <a nz-button nzType="link" nzSize="small" (click)="openEdit($any(row))" title="Sửa">
+        <span nz-icon nzType="edit"></span>
+      </a>
+      <a nz-button nzType="link" nzSize="small" (click)="openSend($any(row))" title="Gửi cho phòng ban khác">
+        <span nz-icon nzType="send"></span>
+      </a>
+      <a
+        nz-button
+        nzType="link"
+        nzSize="small"
+        nz-popconfirm
+        nzPopconfirmTitle="Xóa báo cáo này?"
+        (nzOnConfirm)="remove($any(row))"
+        title="Xóa"
+      >
+        <span nz-icon nzType="delete"></span>
+      </a>
+    }
+    @if ($any(row).reviewableShareId) {
+      <a nz-button nzType="link" nzSize="small" (click)="openDetail($any(row).id)" title="Duyệt báo cáo">
+        <span nz-icon nzType="audit" class="fe-rep-review-icon"></span>
+      </a>
+    }
+  </ng-template>
+
+  <fe-report-detail
+    [reportId]="detailId()"
+    [visible]="detailVisible"
+    (visibleChange)="onDetailVisibleChange($event)"
+    (edit)="onEditFromDetail($event)"
+    (send)="onSendFromDetail($event)"
+    (reviewed)="onReviewed()"
+  ></fe-report-detail>
+
+  <fe-report-composer
+    [visible]="composerVisible"
+    [report]="composerReport()"
+    (visibleChange)="onComposerVisibleChange($event)"
+    (saved)="onComposerSaved($event)"
+  ></fe-report-composer>
+
+  <nz-modal
+    [(nzVisible)]="sendVisible"
+    nzTitle="Gửi báo cáo cho phòng ban khác"
+    [nzOkLoading]="sending()"
+    nzOkText="Gửi duyệt"
+    nzCancelText="Hủy"
+    (nzOnOk)="submitSend()"
+    (nzOnCancel)="sendVisible = false"
+  >
+    <ng-container *nzModalContent>
+      @if (sendTarget(); as target) {
+        <div class="fe-form">
+          <p class="fe-rep-muted">
+            Báo cáo <strong>{{ target.title }}</strong> (phòng ban
+            {{ departmentLabel(target.departmentCode) }}) sẽ được gửi cho các phòng ban bên dưới
+            để xem và duyệt.
+          </p>
+          <label>Phòng ban nhận *</label>
+          <nz-select
+            [(ngModel)]="sendDepartments"
+            nzMode="multiple"
+            nzPlaceHolder="Chọn phòng ban..."
+            nzNoResult="Không có phòng ban khả dụng"
+          >
+            @for (d of sendableForTarget(); track d.code) {
+              <nz-option
+                [nzValue]="d.code"
+                [nzLabel]="d.label"
+                [nzDisabled]="!!sendBlockReason(d.code)"
+              ></nz-option>
+            }
+          </nz-select>
+
+          @if (blockedSendHints().length) {
+            <ul class="fe-rep-send-hints">
+              @for (hint of blockedSendHints(); track hint.code) {
+                <li>
+                  <span nz-icon nzType="info-circle"></span>
+                  {{ hint.label }}: {{ hint.reason }}
+                  @if (hint.reason === 'Cần chỉnh sửa trước khi gửi lại') {
+                    — bấm “Sửa” để cập nhật nội dung rồi gửi lại.
+                  }
+                </li>
+              }
+            </ul>
+          }
+
+          <label>Lời nhắn kèm báo cáo (không bắt buộc)</label>
+          <textarea
+            nz-input
+            [(ngModel)]="sendMessage"
+            [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            placeholder="VD: Nhờ phòng Kinh doanh đối chiếu số liệu trước ngày 05/10."
+          ></textarea>
+        </div>
+      }
+    </ng-container>
+  </nz-modal>
+</div>

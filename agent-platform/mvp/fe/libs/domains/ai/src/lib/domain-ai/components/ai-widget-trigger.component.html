@@ -1,0 +1,25 @@
+<button
+  type="button"
+  class="fe-ai-trigger"
+  nz-popover
+  nzPopoverTrigger="click"
+  nzPopoverPlacement="bottomRight"
+  [nzPopoverContent]="aiPanel"
+  [nzPopoverOverlayStyle]="{ width: '440px' }"
+  [attr.aria-label]="'Hỏi AI về ' + (title() || contextKey())"
+  title="Hỏi AI về widget này"
+>
+  <span nz-icon nzType="robot"></span>
+</button>
+
+<ng-template #aiPanel>
+  <fe-ai-chat-panel
+    mode="widget"
+    [contextKey]="contextKey()"
+    [title]="title()"
+    [snapshot]="snapshot()"
+    [period]="period()"
+    [subTenantId]="subTenantId()"
+    [departmentCode]="departmentCode()"
+  ></fe-ai-chat-panel>
+</ng-template>

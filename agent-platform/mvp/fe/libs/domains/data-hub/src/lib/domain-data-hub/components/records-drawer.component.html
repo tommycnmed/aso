@@ -1,0 +1,79 @@
+<nz-drawer
+  [nzVisible]="!!target()"
+  [nzTitle]="title()"
+  [nzWidth]="860"
+  (nzOnClose)="closed.emit()"
+>
+  <ng-container *nzDrawerContent>
+    <div class="fe-rd-toolbar">
+      <input
+        nz-input
+        class="fe-rd-search"
+        placeholder="Tìm theo mã bản ghi (externalId)…"
+        [ngModel]="search()"
+        (ngModelChange)="onSearch($event)"
+      />
+      <span class="fe-rd-count">{{ total() }} bản ghi</span>
+    </div>
+
+    <nz-table
+      [nzData]="records()"
+      [nzLoading]="loading()"
+      [nzFrontPagination]="false"
+      [nzTotal]="total()"
+      [nzPageIndex]="page()"
+      [nzPageSize]="pageSize()"
+      (nzPageIndexChange)="onPage($event)"
+      nzNoResult="Không tìm thấy bản ghi phù hợp"
+      nzSize="small"
+    >
+      <thead>
+        <tr>
+          <th nzWidth="60px">#</th>
+          <th nzWidth="220px">Mã bản ghi</th>
+          @if (showBatchColumn()) {
+            <th nzWidth="70px">Lô</th>
+          }
+          <th nzWidth="150px">Nhận lúc</th>
+          <th>Dữ liệu thô</th>
+          @if (canDelete()) {
+            <th nzWidth="56px"></th>
+          }
+        </tr>
+      </thead>
+      <tbody>
+        @for (rec of records(); track rec.id; let i = $index) {
+          <tr>
+            <td>{{ (page() - 1) * pageSize() + i + 1 }}</td>
+            <td>{{ rec.externalId }}</td>
+            @if (showBatchColumn()) {
+              <td>{{ rec.batchVersion ? 'v' + rec.batchVersion : '—' }}</td>
+            }
+            <td>{{ fmtDateTime(rec.receivedAt) }}</td>
+            <td><pre class="fe-json">{{ recordJson(rec) }}</pre></td>
+            @if (canDelete()) {
+              <td>
+                <a
+                  nz-button
+                  nzType="link"
+                  nzSize="small"
+                  nzDanger
+                  nz-popconfirm
+                  [nzPopconfirmTitle]="'Xóa bản ghi ' + rec.externalId + ' khỏi lô?'"
+                  nzOkText="Xóa"
+                  nzCancelText="Huỷ"
+                  [nzOkDanger]="true"
+                  (nzOnConfirm)="deleteRecord(rec)"
+                  [nzLoading]="deletingId() === rec.id"
+                  title="Xóa bản ghi"
+                >
+                  <span nz-icon nzType="delete"></span>
+                </a>
+              </td>
+            }
+          </tr>
+        }
+      </tbody>
+    </nz-table>
+  </ng-container>
+</nz-drawer>

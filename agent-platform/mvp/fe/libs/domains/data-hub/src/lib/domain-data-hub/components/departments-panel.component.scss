@@ -1,0 +1,80 @@
+.fe-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.fe-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fe-panel-title {
+  margin: 0 0 4px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--fe-ink);
+}
+
+.fe-panel-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--fe-ink-muted);
+}
+
+.fe-notice {
+  padding: 10px 12px;
+  font-size: 13px;
+  color: #ad6800;
+  background: #fffbe6;
+  border: 1px solid #ffe58f;
+  border-radius: 6px;
+}
+
+.fe-dept-filter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.fe-bulk-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--fe-border);
+  border-radius: 8px;
+  background: var(--fe-surface-2);
+}
+
+.fe-selected-count {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fe-primary);
+}
+
+.fe-chip {
+  cursor: pointer;
+  user-select: none;
+}
+
+.fe-target {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--fe-ink);
+}
+
+.fe-dept-checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+}
+
+@media (max-width: 768px) {
+  .fe-panel-header {
+    flex-wrap: wrap;
+  }
+}

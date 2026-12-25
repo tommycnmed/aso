@@ -1,0 +1,182 @@
+<nz-drawer
+  [nzVisible]="visible"
+  [nzTitle]="editing() ? 'Sửa báo cáo' : 'Tạo báo cáo'"
+  [nzWidth]="760"
+  (nzOnClose)="close()"
+>
+  <ng-container *nzDrawerContent>
+    <div class="fe-form fe-rep-form">
+      <label>Tiêu đề báo cáo *</label>
+      <input nz-input [(ngModel)]="title" placeholder="VD: Báo cáo doanh thu tháng này so với tháng trước" />
+
+      <label>Mô tả ngắn</label>
+      <textarea
+        nz-input
+        [(ngModel)]="description"
+        [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+        placeholder="Mục đích / phạm vi báo cáo (không bắt buộc)"
+      ></textarea>
+
+      <div class="fe-rep-form-row">
+        <div>
+          <label>Kỳ số liệu</label>
+          <nz-select [(ngModel)]="period" (ngModelChange)="onPeriodChange()">
+            @for (p of periodOptions; track p.value) {
+              <nz-option [nzValue]="p.value" [nzLabel]="p.label"></nz-option>
+            }
+          </nz-select>
+        </div>
+        <div>
+          <label>Phòng ban sở hữu</label>
+          @if (isAdmin() && !editing()) {
+            <nz-select [(ngModel)]="departmentCode" nzPlaceHolder="Chọn phòng ban">
+              @for (d of departments; track d.code) {
+                <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+              }
+            </nz-select>
+          } @else {
+            <p class="fe-rep-fixed-dept">{{ departmentCode || '—' }}</p>
+          }
+        </div>
+      </div>
+
+      <div class="fe-rep-blocks-head">
+        <span class="fe-rep-blocks-title">Nội dung báo cáo ({{ blocks().length }} khối)</span>
+        <div class="fe-rep-blocks-tools">
+          <button nz-button nzSize="small" (click)="refreshSnapshots()" [disabled]="loadingData()">
+            <span nz-icon nzType="camera"></span> Chụp lại số liệu
+          </button>
+          @if (loadingData()) {
+            <nz-spin nzSize="small"></nz-spin>
+          }
+        </div>
+      </div>
+
+      @if (!blocks().length) {
+        <p class="fe-rep-blocks-empty">
+          Báo cáo chưa có nội dung — thêm khối chỉ số, nhận xét hoặc bảng số liệu bên dưới.
+        </p>
+      }
+
+      @for (block of blocks(); track block.id) {
+        <div class="fe-rep-block">
+          <div class="fe-rep-block-head">
+            <input
+              nz-input
+              class="fe-rep-block-title"
+              [ngModel]="block.title"
+              (ngModelChange)="updateBlockTitle(block.id, $event)"
+              placeholder="Tiêu đề khối"
+            />
+            <span class="fe-rep-block-type">
+              @if (block.type === 'kpi') { Chỉ số }
+              @else if (block.type === 'table') { Bảng số liệu }
+              @else { Nhận xét }
+            </span>
+            <button nz-button nzType="text" nzDanger nzSize="small" (click)="removeBlock(block.id)" title="Xóa khối">
+              <span nz-icon nzType="delete"></span>
+            </button>
+          </div>
+
+          @if (block.type === 'kpi') {
+            <nz-select
+              [ngModel]="kpiKeys()[block.id] || []"
+              (ngModelChange)="updateKpiKeys(block.id, $event)"
+              nzMode="multiple"
+              nzPlaceHolder="Chọn chỉ số đưa vào báo cáo"
+            >
+              @for (def of kpiCatalog; track def.key) {
+                <nz-option [nzValue]="def.key" [nzLabel]="def.label"></nz-option>
+              }
+            </nz-select>
+            @if (block.items.length) {
+              <div class="fe-rep-kpi-preview">
+                @for (item of block.items; track item.key) {
+                  <div class="fe-rep-kpi-chip">
+                    <span class="fe-rep-kpi-label">{{ item.label }}</span>
+                    <span class="fe-rep-kpi-value">{{ formatReportValue(item.value, item.format) }}</span>
+                    @if (item.change !== null && item.change !== undefined) {
+                      <span class="fe-rep-kpi-change" [class.up]="item.change >= 0">
+                        {{ kpiItemChange(item) }}
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <p class="fe-rep-block-hint">Chưa có số liệu — bấm “Chụp lại số liệu” hoặc chọn chỉ số.</p>
+            }
+          }
+
+          @if (block.type === 'text') {
+            <textarea
+              nz-input
+              [ngModel]="block.content"
+              (ngModelChange)="updateTextContent(block.id, $event)"
+              [nzAutosize]="{ minRows: 3, maxRows: 10 }"
+              placeholder="Nhận xét / nội dung trình bày..."
+            ></textarea>
+          }
+
+          @if (block.type === 'table') {
+            <nz-select
+              [ngModel]="block.source"
+              (ngModelChange)="updateTableSource(block.id, $event)"
+              nzPlaceHolder="Chọn nguồn số liệu"
+            >
+              @for (s of tableSources; track s.value) {
+                <nz-option [nzValue]="s.value" [nzLabel]="s.label"></nz-option>
+              }
+            </nz-select>
+            @if (block.rows.length) {
+              <div class="fe-rep-table-preview">
+                <table>
+                  <thead>
+                    <tr>
+                      @for (col of block.columns; track col.key) {
+                        <th>{{ col.label }}</th>
+                      }
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (row of rowPreview(block); track $index) {
+                      <tr>
+                        @for (col of block.columns; track col.key) {
+                          <td>{{ formatReportValue(row[col.key], col.format) }}</td>
+                        }
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+                @if (block.rows.length > 3) {
+                  <span class="fe-rep-block-hint">… và {{ block.rows.length - 3 }} dòng khác</span>
+                }
+              </div>
+            } @else {
+              <p class="fe-rep-block-hint">Chưa có số liệu — bấm “Chụp lại số liệu” để lấy từ dashboard.</p>
+            }
+          }
+        </div>
+      }
+
+      <div class="fe-rep-add-row">
+        <button nz-button nzSize="small" (click)="addKpiBlock()">
+          <span nz-icon nzType="bar-chart"></span> Thêm khối chỉ số
+        </button>
+        <button nz-button nzSize="small" (click)="addTextBlock()">
+          <span nz-icon nzType="file-text"></span> Thêm nhận xét
+        </button>
+        <button nz-button nzSize="small" (click)="addTableBlock('topProducts')">
+          <span nz-icon nzType="table"></span> Thêm bảng số liệu
+        </button>
+      </div>
+
+      <div class="fe-rep-form-actions">
+        <button nz-button (click)="close()">Hủy</button>
+        <button nz-button nzType="primary" (click)="save()" [nzLoading]="saving()">
+          {{ editing() ? 'Lưu thay đổi' : 'Tạo báo cáo' }}
+        </button>
+      </div>
+    </div>
+  </ng-container>
+</nz-drawer>

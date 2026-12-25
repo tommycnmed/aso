@@ -1,0 +1,40 @@
+<nz-modal
+  [nzVisible]="!!target()"
+  nzTitle="Gán phòng ban cho nhiều dataset"
+  [nzOkLoading]="saving()"
+  [nzOkDisabled]="!canSave()"
+  (nzOnOk)="save()"
+  (nzOnCancel)="closed.emit()"
+  nzOkText="Áp dụng"
+  nzCancelText="Hủy"
+  [nzWidth]="560"
+>
+  <ng-container *nzModalContent>
+    @if (target(); as t) {
+      <p class="fe-bad-target">
+        <strong>{{ t.datasets.length }} dataset</strong>: {{ preview() }}
+      </p>
+
+      <p class="fe-bad-label">Cách áp dụng</p>
+      <nz-radio-group
+        class="fe-bad-mode"
+        [ngModel]="mode()"
+        (ngModelChange)="onModeChange($event)"
+      >
+        <label nz-radio-button nzValue="add">Thêm phòng ban</label>
+        <label nz-radio-button nzValue="remove">Gỡ phòng ban</label>
+        <label nz-radio-button nzValue="replace">Thay thế toàn bộ</label>
+      </nz-radio-group>
+      <p class="fe-bad-hint">{{ modeHint() }}</p>
+
+      <p class="fe-bad-label">Phòng ban</p>
+      <nz-checkbox-group [ngModel]="codes()" (ngModelChange)="onCodesChange($event)">
+        <div class="fe-bad-checks">
+          @for (dept of departments; track dept.code) {
+            <label nz-checkbox [nzValue]="dept.code">{{ dept.label }}</label>
+          }
+        </div>
+      </nz-checkbox-group>
+    }
+  </ng-container>
+</nz-modal>

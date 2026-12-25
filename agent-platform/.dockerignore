@@ -1,0 +1,7 @@
+**
+!mvp/be/**
+!deployments/seed/**
+!deployments/migrator/**
+!examples/skills/**
+**/bin
+**/obj

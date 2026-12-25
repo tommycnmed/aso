@@ -1,0 +1,250 @@
+<div class="fe-panel">
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Dữ liệu thu thập</h3>
+      <p class="fe-panel-hint">
+        Chọn một nguồn dữ liệu ở cột bên trái để xem dataset đã thu thập của nguồn đó. Bấm “Xem
+        dữ liệu” để xem từng dòng, “Đồng bộ” để cập nhật ngay (chỉ với nguồn đã kết nối SSO),
+        hoặc “Gán phòng ban” để phân quyền dữ liệu cho AI agent — tick nhiều dataset (kể cả ở các
+        trang / lần lọc khác nhau) để gán cùng lúc. Với dữ liệu đẩy vào qua API, lọc
+        theo source / dataType và bấm “Quản lý lô” để xem, xóa từng lần đẩy.
+      </p>
+    </div>
+    <button nz-button (click)="load()">
+      <span nz-icon nzType="reload"></span> Tải lại
+    </button>
+  </div>
+
+  <div class="fe-dh-layout">
+    <aside class="fe-dh-side">
+      <div class="fe-dh-side-head">
+        <span class="fe-dh-side-title">Nguồn dữ liệu</span>
+        <span class="fe-dh-side-count">{{ sources().length }}</span>
+      </div>
+
+      @if (loadingSources() && !sources().length) {
+        <div class="fe-empty fe-empty-inline">Đang tải dữ liệu…</div>
+      } @else if (!sources().length) {
+        <div class="fe-empty fe-empty-inline">
+          Chưa có nguồn dữ liệu — tạo kết nối ở tab “Nguồn dữ liệu”.
+        </div>
+      } @else {
+        <ul class="fe-dh-source-list">
+          @for (source of sources(); track source.id) {
+            <li
+              class="fe-dh-source"
+              [class.is-active]="source.id === selectedId()"
+              (click)="select(source.id)"
+            >
+              <span class="fe-dh-source-icon" nz-icon [nzType]="source.icon"></span>
+              <div class="fe-dh-source-main">
+                <span class="fe-dh-source-name" [title]="source.name">{{ source.name }}</span>
+                <span class="fe-dh-source-sub">
+                  {{ source.typeLabel }}
+                  @if (!source.hasToken && !source.isPush) {
+                    · <span class="fe-dh-source-warn">Chưa kết nối</span>
+                  }
+                </span>
+              </div>
+              <span class="fe-dh-source-badge">{{ source.datasetCount }}</span>
+            </li>
+          }
+        </ul>
+      }
+    </aside>
+
+    <section class="fe-dh-detail">
+      @if (selected(); as source) {
+        <div class="fe-dh-detail-head">
+          <div class="fe-dh-detail-title">
+            <span
+              nz-icon
+              [nzType]="selectedIsPush() ? 'cloud-upload' : source.type === 'lark' ? 'table' : 'shopping'"
+            ></span>
+            <strong [title]="source.name">{{ source.name }}</strong>
+            @if (!selectedIsPush()) {
+              <fe-status-badge [value]="source.status"></fe-status-badge>
+              <span class="fe-dh-muted">{{ typeLabel(source.type) }}</span>
+            } @else {
+              <span class="fe-dh-muted">Đẩy vào qua API</span>
+            }
+          </div>
+          <div class="fe-dh-detail-actions">
+            <span class="fe-dh-muted">
+              @if (hasFilters()) {
+                {{ total() }} / {{ selectedDatasetCount() }} dataset
+              } @else {
+                {{ selectedDatasetCount() }} dataset
+              }
+            </span>
+            @if (selectedIsPush()) {
+            } @else if (source.hasToken) {
+              <button nz-button nzSize="small" (click)="syncAll()">
+                <span nz-icon nzType="sync"></span> Đồng bộ tất cả
+              </button>
+            } @else {
+              <span class="fe-dh-muted">Chưa kết nối SSO</span>
+            }
+          </div>
+        </div>
+
+        <div class="fe-dh-filters">
+          <input
+            nz-input
+            class="fe-dh-search"
+            placeholder="Tìm dataset theo tên hoặc mã…"
+            [ngModel]="search()"
+            (ngModelChange)="onSearch($event)"
+          />
+
+          @if (selectedIsPush()) {
+            <nz-select
+              class="fe-dh-filter"
+              nzPlaceHolder="Source"
+              nzAllowClear
+              nzShowSearch
+              [ngModel]="filterSource()"
+              (ngModelChange)="onSourceFilter($event)"
+            >
+              @for (option of sourceOptions(); track option.value) {
+                <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+              }
+            </nz-select>
+
+            <nz-select
+              class="fe-dh-filter"
+              nzPlaceHolder="Loại dữ liệu (dataType)"
+              nzAllowClear
+              nzShowSearch
+              [ngModel]="filterDataType()"
+              (ngModelChange)="onDataTypeFilter($event)"
+            >
+              @for (option of dataTypeOptions(); track option.value) {
+                <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+              }
+            </nz-select>
+          }
+
+          <nz-select
+            class="fe-dh-filter"
+            nzPlaceHolder="Trạng thái"
+            nzAllowClear
+            [ngModel]="filterStatus()"
+            (ngModelChange)="onStatusFilter($event)"
+          >
+            @for (option of statusOptions(); track option.value) {
+              <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+            }
+          </nz-select>
+
+          <nz-range-picker
+            class="fe-dh-range"
+            [nzPlaceHolder]="['Sync cuối từ', 'đến']"
+            nzFormat="dd/MM/yyyy"
+            [ngModel]="filterSyncedRange()"
+            (ngModelChange)="onSyncedRange($event)"
+          ></nz-range-picker>
+
+          @if (hasFilters()) {
+            <button nz-button (click)="clearFilters()">
+              <span nz-icon nzType="close-circle"></span> Xoá lọc
+            </button>
+          }
+        </div>
+
+        @if (canAssign && selection().size) {
+          <div class="fe-dh-bulkbar">
+            <span>
+              Đã chọn <strong>{{ selection().size }}</strong> dataset
+            </span>
+            <button nz-button nzType="primary" nzSize="small" (click)="openBulkAssign()">
+              <span nz-icon nzType="team"></span> Gán phòng ban
+            </button>
+            <button nz-button nzSize="small" (click)="clearSelection()">Bỏ chọn</button>
+          </div>
+        }
+
+        @if (rows().length || loading()) {
+          <fe-data-table
+            [selectable]="canAssign"
+            [selectedKeys]="selectedKeys()"
+            (selectionChange)="onSelectionChange($event)"
+            [columns]="datasetColumns"
+            [data]="rows()"
+            [loading]="loading()"
+            [total]="total()"
+            [page]="dsPage()"
+            [pageSize]="dsPageSize()"
+            (pageChange)="onDsPage($event)"
+            (pageSizeChange)="onDsPageSize($event)"
+            (sortChange)="onSort($event)"
+            [rowActions]="actionsTpl"
+            actionsWidth="150px"
+          ></fe-data-table>
+        } @else if (hasFilters()) {
+          <div class="fe-empty">Không có dataset nào khớp bộ lọc.</div>
+        } @else {
+          <div class="fe-empty">
+            @if (selectedIsPush()) {
+              Chưa có dataset — hệ thống ngoài chưa đẩy dữ liệu qua API ingest.
+            } @else if (source.hasToken) {
+              Chưa có dataset — bấm “Đồng bộ tất cả” để crawl dữ liệu từ nguồn.
+            } @else {
+              Chưa có dataset — kết nối nguồn ở tab “Nguồn dữ liệu” trước.
+            }
+          </div>
+        }
+      } @else if (loadingSources()) {
+        <div class="fe-empty">Đang tải dữ liệu…</div>
+      } @else if (!sources().length) {
+        <div class="fe-empty">Chưa có nguồn dữ liệu — tạo kết nối ở tab “Nguồn dữ liệu”.</div>
+      } @else {
+        <div class="fe-empty">Chọn một nguồn dữ liệu ở cột bên trái để xem dataset.</div>
+      }
+    </section>
+  </div>
+
+  <ng-template #actionsTpl let-row>
+    <a nz-button nzType="link" nzSize="small" (click)="openRecords($any(row))" title="Xem dữ liệu">
+      <span nz-icon nzType="eye"></span>
+    </a>
+    @if (row['isPushSource']) {
+      <a nz-button nzType="link" nzSize="small" (click)="openBatches($any(row))" title="Quản lý lô">
+        <span nz-icon nzType="history"></span>
+      </a>
+    }
+    @if (row['connected']) {
+      <a nz-button nzType="link" nzSize="small" (click)="syncDataset($any(row))" title="Đồng bộ dataset">
+        <span nz-icon nzType="sync"></span>
+      </a>
+    }
+    @if (canAssign) {
+      <a nz-button nzType="link" nzSize="small" (click)="openAssign($any(row))" title="Gán phòng ban">
+        <span nz-icon nzType="edit"></span>
+      </a>
+    }
+  </ng-template>
+
+  <fe-data-hub-assign-departments-modal
+    [target]="assignTarget()"
+    (closed)="assignTarget.set(null)"
+    (saved)="load()"
+  ></fe-data-hub-assign-departments-modal>
+
+  <fe-data-hub-bulk-assign-departments-modal
+    [target]="bulkAssignTarget()"
+    (closed)="bulkAssignTarget.set(null)"
+    (saved)="onBulkAssigned()"
+  ></fe-data-hub-bulk-assign-departments-modal>
+
+  <fe-data-hub-records-drawer
+    [target]="recordsTarget()"
+    (closed)="recordsTarget.set(null)"
+  ></fe-data-hub-records-drawer>
+
+  <fe-data-hub-batches-drawer
+    [target]="batchesTarget()"
+    (closed)="batchesTarget.set(null)"
+    (changed)="load()"
+  ></fe-data-hub-batches-drawer>
+</div>

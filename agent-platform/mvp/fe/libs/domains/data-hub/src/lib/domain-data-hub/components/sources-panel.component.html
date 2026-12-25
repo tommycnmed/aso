@@ -1,0 +1,302 @@
+<div class="fe-panel">
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Nguồn dữ liệu</h3>
+      <p class="fe-panel-hint">
+        Tạo thông tin nguồn (TikTok Shop / Lark Base), sau đó chọn “Kết nối nguồn” trong menu “…”
+        để đăng nhập SSO — chỉ khi đã kết nối mới kiểm tra kết nối, đồng bộ và bật job định kỳ được.
+      </p>
+    </div>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Kết nối mới
+    </button>
+  </div>
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="rows()"
+    [loading]="loading()"
+    [total]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+    actionsWidth="72px"
+  ></fe-data-table>
+
+  <ng-template #nameTpl let-row>
+    <div class="fe-src-name">
+      <span>{{ row['name'] }}</span>
+      @if (row['accountName']) {
+        <span class="fe-src-account">Đã kết nối: {{ row['accountName'] }}</span>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <a
+      nz-button
+      nzType="link"
+      nzSize="small"
+      nz-dropdown
+      [nzDropdownMenu]="rowMenu"
+      nzTrigger="click"
+      nzPlacement="bottomRight"
+      title="Thao tác"
+    >
+      <span nz-icon nzType="ellipsis"></span>
+    </a>
+    <nz-dropdown-menu #rowMenu="nzDropdownMenu">
+      <ul nz-menu>
+        @if (!row['connected']) {
+          <li nz-menu-item (click)="connect($any(row))">
+            <span nz-icon nzType="login"></span> Kết nối nguồn (đăng nhập TikTok/Lark)
+          </li>
+        } @else {
+          <li nz-menu-item (click)="test($any(row))">
+            <span nz-icon nzType="experiment"></span> Kiểm tra kết nối
+          </li>
+          <li nz-menu-item (click)="sync($any(row))">
+            <span nz-icon nzType="sync"></span> Đồng bộ ngay
+          </li>
+          <li nz-menu-item (click)="togglePause($any(row))">
+            <span
+              nz-icon
+              [nzType]="row['status'] === 'paused' ? 'play-circle' : 'pause-circle'"
+            ></span>
+            {{ row['status'] === 'paused' ? 'Bật đồng bộ định kỳ' : 'Tạm dừng đồng bộ định kỳ' }}
+          </li>
+        }
+        <li nz-menu-divider></li>
+        <li nz-menu-item (click)="preview($any(row))">
+          <span nz-icon nzType="eye"></span> Xem trước dữ liệu đồng bộ
+        </li>
+        <li nz-menu-item (click)="openLogs($any(row))">
+          <span nz-icon nzType="file-search"></span> Nhật ký request
+        </li>
+        <li nz-menu-divider></li>
+        @if (row['connected']) {
+          <li nz-menu-item (click)="confirmDisconnect($any(row))">
+            <span nz-icon nzType="disconnect"></span> Ngắt kết nối
+          </li>
+        }
+        <li nz-menu-item (click)="edit($any(row))">
+          <span nz-icon nzType="edit"></span> Sửa thông tin
+        </li>
+        <li nz-menu-item nzDanger (click)="confirmRemove($any(row))">
+          <span nz-icon nzType="delete"></span> Xóa nguồn
+        </li>
+      </ul>
+    </nz-dropdown-menu>
+  </ng-template>
+
+  <nz-modal
+    [(nzVisible)]="showCreate"
+    nzTitle="Kết nối mới"
+    (nzOnOk)="create()"
+    (nzOnCancel)="showCreate = false"
+    [nzOkLoading]="saving"
+    nzOkText="Tạo nguồn"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <div class="fe-form">
+        <label>Tên kết nối *</label>
+        <input nz-input [(ngModel)]="newName" placeholder="VD: TikTok Shop Hà Nội" />
+
+        <label>Loại nguồn dữ liệu</label>
+        <nz-select [(ngModel)]="newType">
+          <nz-option nzValue="tiktok" nzLabel="TikTok Shop"></nz-option>
+          <nz-option nzValue="lark" nzLabel="Lark Base"></nz-option>
+        </nz-select>
+
+        @if (newType === 'lark') {
+          <label>Nguồn dữ liệu Lark (ID hoặc URL: Base, wiki, folder, Sheet)</label>
+          <input
+            nz-input
+            [(ngModel)]="newSourceToken"
+            placeholder="VD: https://xxx.larksuite.com/wiki/... hoặc /base/... hoặc chỉ ID"
+          />
+          <p class="fe-form-note">
+            Dán nguyên link Base/wiki/folder/Sheet trên Lark (hệ thống tự bóc ID), hoặc chỉ nhập ID.
+            Base luôn đồng bộ mọi bảng. Bỏ trống sẽ dùng nguồn mặc
+            định của hệ thống (nếu có).
+          </p>
+
+          <label>Đồng bộ cả trang tính (Sheet)</label>
+          <nz-switch [(ngModel)]="newIncludeSheets"></nz-switch>
+        }
+
+        <label>Công ty con (scope)</label>
+        <nz-select [(ngModel)]="newSubTenantId" nzPlaceHolder="Cấp tập đoàn">
+          <nz-option nzValue="" nzLabel="Cấp tập đoàn"></nz-option>
+          @for (st of subTenants(); track st.id) {
+            <nz-option [nzValue]="st.id" [nzLabel]="st.name"></nz-option>
+          }
+        </nz-select>
+
+        <label>Tần suất đồng bộ định kỳ</label>
+        <nz-select [(ngModel)]="newFrequency">
+          @for (opt of freqOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label"></nz-option>
+          }
+        </nz-select>
+
+        <p class="fe-form-note">
+          Sau khi tạo, nguồn ở trạng thái “Chưa kết nối” — mở menu “…” trên dòng tương ứng và chọn
+          “Kết nối nguồn” để đăng nhập TikTok/Lark, rồi mới đồng bộ được dữ liệu.
+        </p>
+      </div>
+    </ng-container>
+  </nz-modal>
+
+  <nz-modal
+    [(nzVisible)]="showEdit"
+    nzTitle="Sửa thông tin nguồn dữ liệu"
+    (nzOnOk)="saveEdit()"
+    (nzOnCancel)="showEdit = false"
+    [nzOkLoading]="saving"
+    nzOkText="Lưu"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <div class="fe-form">
+        <label>Tên kết nối *</label>
+        <input nz-input [(ngModel)]="editName" placeholder="VD: TikTok Shop Hà Nội" />
+
+        @if (editType === 'lark') {
+          <label>Nguồn dữ liệu Lark (ID hoặc URL: Base, wiki, folder, Sheet)</label>
+          <input
+            nz-input
+            [(ngModel)]="editSourceToken"
+            placeholder="VD: https://xxx.larksuite.com/wiki/... hoặc /base/... hoặc chỉ ID"
+          />
+          <p class="fe-form-note">
+            Đổi token rồi bấm Lưu; dùng nút "Xem trước" trên dòng để kiểm tra sẽ lấy những dataset
+            nào. Bỏ trống ⇒ dùng token mặc định của hệ thống.
+          </p>
+
+          <label>Đồng bộ cả trang tính (Sheet)</label>
+          <nz-switch [(ngModel)]="editIncludeSheets"></nz-switch>
+        }
+
+        <label>Công ty con (scope)</label>
+        <nz-select [(ngModel)]="editSubTenantId" nzPlaceHolder="Cấp tập đoàn">
+          <nz-option nzValue="" nzLabel="Cấp tập đoàn"></nz-option>
+          @for (st of subTenants(); track st.id) {
+            <nz-option [nzValue]="st.id" [nzLabel]="st.name"></nz-option>
+          }
+        </nz-select>
+
+        <label>Tần suất đồng bộ định kỳ</label>
+        <nz-select [(ngModel)]="editFrequency">
+          @for (opt of freqOptions; track opt.value) {
+            <nz-option [nzValue]="opt.value" [nzLabel]="opt.label"></nz-option>
+          }
+        </nz-select>
+      </div>
+    </ng-container>
+  </nz-modal>
+
+  <nz-modal
+    [(nzVisible)]="showPreview"
+    [nzTitle]="'Xem trước dữ liệu sẽ đồng bộ — ' + previewName"
+    nzOkText="Đóng"
+    [nzCancelText]="null"
+    (nzOnOk)="showPreview = false"
+    (nzOnCancel)="showPreview = false"
+    [nzWidth]="640"
+  >
+    <ng-container *nzModalContent>
+      @if (previewLoading) {
+        <div class="fe-preview-loading"><nz-spin nzSimple></nz-spin></div>
+      } @else if (previewError) {
+        <p class="fe-preview-error">{{ previewError }}</p>
+      } @else if (!previewItems.length) {
+        <p class="fe-form-note">Nguồn không trả về dataset nào (Base/Sheet).</p>
+      } @else {
+        <p class="fe-form-note">
+          Đồng bộ sẽ lấy {{ previewItems.length }} dataset từ token nguồn đã nhập (thao tác này
+          không ghi dữ liệu):
+        </p>
+        <ul class="fe-preview-list">
+          @for (item of previewItems; track item.code) {
+            <li>
+              <span class="fe-preview-kind">{{ previewKindLabel(item.kind) }}</span>
+              <span class="fe-preview-name" [title]="item.code">{{ item.name }}</span>
+              @if (item.isExisting) {
+                <span class="fe-preview-existing">đã có — sẽ cập nhật</span>
+              }
+            </li>
+          }
+        </ul>
+      }
+    </ng-container>
+  </nz-modal>
+
+  <nz-drawer
+    [(nzVisible)]="showLogs"
+    [nzTitle]="'Nhật ký request — ' + logsForName"
+    [nzWidth]="760"
+    (nzOnClose)="showLogs = false"
+  >
+    <ng-container *nzDrawerContent>
+      <div class="fe-log-toolbar">
+        <span class="fe-form-note">
+          Các request BE đã gọi ra nguồn dữ liệu (mới nhất trước, tối đa 200).
+        </span>
+        <button nz-button nzSize="small" (click)="reloadLogs()">
+          <span nz-icon nzType="reload"></span> Tải lại
+        </button>
+      </div>
+
+      @if (logsLoading) {
+        <div class="fe-preview-loading"><nz-spin nzSimple></nz-spin></div>
+      } @else if (!logRows.length) {
+        <p class="fe-form-note">
+          Chưa có request nào — bấm "Kiểm tra kết nối", "Xem trước" hoặc "Đồng bộ ngay" rồi mở
+          lại.
+        </p>
+      } @else {
+        <table class="fe-log-table">
+          <thead>
+            <tr>
+              <th>Thời gian</th>
+              <th>Method</th>
+              <th>Endpoint</th>
+              <th>Kết quả</th>
+              <th class="fe-log-ms">ms</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (log of logRows; track log.id) {
+              <tr>
+                <td>{{ log.requestedAt | date: 'HH:mm:ss dd/MM' }}</td>
+                <td>{{ log.method }}</td>
+                <td class="fe-log-path" [title]="log.path">{{ log.path }}</td>
+                <td>
+                  @if (log.success) {
+                    <span class="fe-log-ok">OK</span>
+                  } @else {
+                    <span class="fe-log-err">
+                      {{
+                        log.resultCode
+                          ? 'code ' + log.resultCode
+                          : 'HTTP ' + (log.statusCode ?? '?')
+                      }}
+                      @if (log.errorMessage) {
+                        — {{ log.errorMessage }}
+                      }
+                    </span>
+                  }
+                </td>
+                <td class="fe-log-ms">{{ log.durationMs }}</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      }
+    </ng-container>
+  </nz-drawer>
+</div>

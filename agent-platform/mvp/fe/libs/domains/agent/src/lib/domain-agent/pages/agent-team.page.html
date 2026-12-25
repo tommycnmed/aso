@@ -1,0 +1,332 @@
+<div class="page-container">
+  <div class="fe-agents-header">
+    <div>
+      <h2 class="page-title">Đội agent theo phòng ban</h2>
+      <p class="fe-agents-sub">
+        Mỗi phòng ban tự cấu hình kết nối AI (provider + model) cho đội agent của mình trong tab "Kết nối AI" —
+        hỏi đáp trên dashboard dùng đúng cấu hình của phòng ban; không cấu hình sẽ kế thừa đội công ty con → toàn công ty
+        → cấu hình hệ thống.
+      </p>
+    </div>
+    <div class="fe-agents-actions">
+      <button nz-button (click)="goConnections()">
+        <span nz-icon nzType="api"></span> Kết nối AI
+      </button>
+      @if (canManage()) {
+        <button nz-button nzType="primary" (click)="openCreateTeam()">
+          <span nz-icon nzType="plus"></span> Tạo đội agent
+        </button>
+      }
+    </div>
+  </div>
+
+  <nz-tabs [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabIndexChange($event)">
+    @for (tab of tabs; track tab.key) {
+      <nz-tab [nzTitle]="tab.label"></nz-tab>
+    }
+  </nz-tabs>
+
+  @switch (activeTab()) {
+    @case ('teams') {
+  <div class="fe-agents-filters">
+    @if (isAdmin()) {
+      <nz-select
+        class="fe-agents-filter"
+        nzAllowClear
+        nzPlaceHolder="Toàn bộ công ty con"
+        [(ngModel)]="filterSubTenantId"
+        (ngModelChange)="reload()"
+      >
+        @for (s of subTenants(); track s.id) {
+          <nz-option [nzValue]="s.id" [nzLabel]="s.name"></nz-option>
+        }
+      </nz-select>
+    }
+    <nz-select
+      class="fe-agents-filter"
+      nzAllowClear
+      nzPlaceHolder="Toàn bộ phòng ban"
+      [(ngModel)]="filterDepartmentCode"
+      (ngModelChange)="reload()"
+      [nzDisabled]="!isAdmin() && !isSubAdmin()"
+    >
+      @for (d of departments; track d.code) {
+        <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+      }
+    </nz-select>
+  </div>
+
+  @if (effective(); as eff) {
+    <div class="fe-agents-effective" [class.is-on]="eff.isConfigured">
+      <span nz-icon nzType="robot"></span>
+      <div class="fe-agents-effective-body">
+        <strong>AI trả lời hỏi đáp hiện tại:</strong>
+        <span>{{ eff.sourceLabel }}</span>
+        @if (eff.providerCode && eff.model) {
+          <nz-tag nzColor="processing">{{ eff.providerName || eff.providerCode }} · {{ eff.model }}</nz-tag>
+        }
+      </div>
+    </div>
+  }
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="teams()"
+    [loading]="loading()"
+    [showPagination]="false"
+    [rowActions]="teamActionsTpl"
+    emptyText="Chưa có đội agent — tạo đội cho từng phòng ban để AI dùng cấu hình riêng"
+  ></fe-data-table>
+
+  <ng-template #connectionTpl let-row>
+    @if (row['providerConnectionLabel']) {
+      <span>{{ row['providerConnectionLabel'] }}</span>
+      @if (row['model']) {
+        <nz-tag>{{ row['model'] }}</nz-tag>
+      }
+    } @else {
+      <span class="fe-agents-muted">Kế thừa cấu hình cấp trên</span>
+    }
+  </ng-template>
+
+  <ng-template #statusTpl let-row>
+    <fe-status-badge [value]="row['status']"></fe-status-badge>
+  </ng-template>
+
+  <ng-template #teamActionsTpl let-row>
+    <button nz-button nzSize="small" (click)="openAgents(row)">
+      <span nz-icon nzType="team"></span> Agent ({{ row['agentCount'] }})
+    </button>
+    @if (row['isManageable']) {
+      <button nz-button nzSize="small" (click)="openEditTeam(row)">Sửa</button>
+      <button
+        nz-button
+        nzSize="small"
+        nzDanger
+        nz-popconfirm
+        nzPopconfirmTitle="Xoá đội agent này?"
+        (nzOnConfirm)="deleteTeam(row)"
+      >
+        Xoá
+      </button>
+    }
+  </ng-template>
+
+  <nz-drawer
+    [nzVisible]="showAgentsDrawer"
+    (nzOnClose)="showAgentsDrawer = false"
+    nzWidth="640"
+    nzPlacement="right"
+    nzTitle="Agent của đội: {{ drawerTeam()?.name }}"
+  >
+    <ng-container *nzDrawerContent>
+      <div class="fe-agents-drawer-toolbar">
+        <span class="fe-agents-muted">{{ drawerTeam()?.scopeLabel }} · {{ drawerTeam()?.departmentLabel }}</span>
+        @if (drawerTeam()?.isManageable) {
+          <button nz-button nzType="primary" nzSize="small" (click)="openCreateAgent()">
+            <span nz-icon nzType="plus"></span> Thêm agent
+          </button>
+        }
+      </div>
+
+      @if (drawerLoading()) {
+        <div class="fe-agents-hint">Đang tải…</div>
+      } @else if (!drawerAgents().length) {
+        <div class="fe-agents-hint">Đội chưa có agent — thêm agent để đội trả lời hỏi đáp.</div>
+      } @else {
+        @for (a of drawerAgents(); track a.id) {
+          <div class="fe-agents-agent">
+            <div class="fe-agents-agent-head">
+              <strong>{{ a.name }}</strong>
+              <fe-status-badge [value]="a.status"></fe-status-badge>
+            </div>
+            <div class="fe-agents-agent-meta">
+              <nz-tag>{{ typeLabel(a.agentType) }}</nz-tag>
+              @if (a.providerConnectionLabel) {
+                <nz-tag nzColor="processing">{{ a.providerConnectionLabel }}</nz-tag>
+              }
+              @if (a.model) {
+                <nz-tag>{{ a.model }}</nz-tag>
+              }
+            </div>
+            @if (a.systemInstruction) {
+              <p class="fe-agents-agent-note">{{ a.systemInstruction }}</p>
+            }
+            <div class="fe-agents-agent-actions">
+              <button nz-button nzSize="small" (click)="openEditAgent(a)">Sửa</button>
+              <button nz-button nzSize="small" (click)="toggleAgentStatus(a)">
+                {{ a.status === 'active' ? 'Tạm dừng' : 'Kích hoạt' }}
+              </button>
+              <button
+                nz-button
+                nzSize="small"
+                nzDanger
+                nz-popconfirm
+                nzPopconfirmTitle="Xoá agent này?"
+                (nzOnConfirm)="deleteAgent(a)"
+              >
+                Xoá
+              </button>
+            </div>
+          </div>
+        }
+      }
+    </ng-container>
+  </nz-drawer>
+
+  <nz-modal
+    [(nzVisible)]="showTeamModal"
+    [nzTitle]="editingTeamId ? 'Sửa đội agent' : 'Tạo đội agent'"
+    (nzOnOk)="saveTeam()"
+    (nzOnCancel)="showTeamModal = false"
+    [nzOkLoading]="saving()"
+    nzOkText="Lưu"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <div class="fe-form">
+        <label>Tên đội agent *</label>
+        <input nz-input [(ngModel)]="teamForm.name" placeholder="VD: Đội agent Marketing" />
+
+        <label>Mô tả</label>
+        <input nz-input [(ngModel)]="teamForm.description" placeholder="Mục đích của đội" />
+
+        @if (isAdmin()) {
+          <label>Công ty con (bỏ trống = toàn công ty)</label>
+          <nz-select
+            nzAllowClear
+            nzPlaceHolder="Toàn công ty"
+            [(ngModel)]="teamForm.subTenantId"
+            [nzDisabled]="!!editingTeamId"
+          >
+            @for (s of subTenants(); track s.id) {
+              <nz-option [nzValue]="s.id" [nzLabel]="s.name"></nz-option>
+            }
+          </nz-select>
+        }
+
+        <label>Phòng ban (bỏ trống = đội cấp trên — fallback cho mọi phòng ban)</label>
+        <nz-select
+          nzAllowClear
+          nzPlaceHolder="Toàn bộ phòng ban"
+          [(ngModel)]="teamForm.departmentCode"
+          [nzDisabled]="!!editingTeamId || !!lockedDepartment()"
+        >
+          @for (d of departments; track d.code) {
+            <nz-option [nzValue]="d.code" [nzLabel]="d.label"></nz-option>
+          }
+        </nz-select>
+
+        <label>Kết nối AI (provider + API key)</label>
+        <nz-select
+          nzAllowClear
+          nzShowSearch
+          nzPlaceHolder="Kế thừa cấu hình cấp trên"
+          [(ngModel)]="teamForm.providerConnectionId"
+        >
+          @for (c of connections(); track c.id) {
+            <nz-option [nzValue]="c.id" [nzLabel]="c.label + ' · ' + c.scopeLabel"></nz-option>
+          }
+        </nz-select>
+
+        <label>Model</label>
+        <div class="fe-agents-model-row">
+          <input nz-input [(ngModel)]="teamForm.model" placeholder="VD: deepseek-v4.1-flash" />
+          @if (modelSuggestions(teamForm.providerConnectionId).length) {
+            <a nz-dropdown [nzDropdownMenu]="teamModelMenu">Gợi ý</a>
+            <nz-dropdown-menu #teamModelMenu="nzDropdownMenu">
+              <ul nz-menu>
+                @for (m of modelSuggestions(teamForm.providerConnectionId); track m.id) {
+                  <li nz-menu-item (click)="teamForm.model = m.id">{{ m.label }} ({{ m.id }})</li>
+                }
+              </ul>
+            </nz-dropdown-menu>
+          }
+        </div>
+
+        <label>System instruction (chỉ dẫn riêng cho đội)</label>
+        <textarea nz-input rows="3" [(ngModel)]="teamForm.systemInstruction" placeholder="VD: Chỉ trả lời dựa trên dữ liệu phòng Marketing…"></textarea>
+
+        @if (editingTeamId) {
+          <label>Trạng thái</label>
+          <nz-select [(ngModel)]="teamForm.status">
+            @for (s of statusOptions; track s.value) {
+              <nz-option [nzValue]="s.value" [nzLabel]="s.label"></nz-option>
+            }
+          </nz-select>
+        }
+      </div>
+    </ng-container>
+  </nz-modal>
+
+  <nz-modal
+    [(nzVisible)]="showAgentModal"
+    [nzTitle]="agentForm.id ? 'Sửa agent' : 'Thêm agent'"
+    (nzOnOk)="saveAgent()"
+    (nzOnCancel)="showAgentModal = false"
+    [nzOkLoading]="saving()"
+    nzOkText="Lưu"
+    nzCancelText="Hủy"
+  >
+    <ng-container *nzModalContent>
+      <div class="fe-form">
+        <label>Tên agent *</label>
+        <input nz-input [(ngModel)]="agentForm.name" placeholder="VD: Trợ lý Marketing" />
+
+        <label>Loại agent</label>
+        <nz-select [(ngModel)]="agentForm.agentType">
+          @for (t of typeOptions; track t.value) {
+            <nz-option [nzValue]="t.value" [nzLabel]="t.label"></nz-option>
+          }
+        </nz-select>
+
+        <label>Vai trò</label>
+        <input nz-input [(ngModel)]="agentForm.role" placeholder="VD: marketing" />
+
+        <label>Kết nối AI riêng (bỏ trống = dùng kết nối của đội)</label>
+        <nz-select
+          nzAllowClear
+          nzShowSearch
+          nzPlaceHolder="Dùng kết nối của đội"
+          [(ngModel)]="agentForm.providerConnectionId"
+        >
+          @for (c of connections(); track c.id) {
+            <nz-option [nzValue]="c.id" [nzLabel]="c.label + ' · ' + c.scopeLabel"></nz-option>
+          }
+        </nz-select>
+
+        <label>Model riêng (bỏ trống = dùng model của đội)</label>
+        <div class="fe-agents-model-row">
+          <input nz-input [(ngModel)]="agentForm.model" placeholder="VD: claude-sonnet-4-5" />
+          @if (modelSuggestions(agentForm.providerConnectionId).length) {
+            <a nz-dropdown [nzDropdownMenu]="agentModelMenu">Gợi ý</a>
+            <nz-dropdown-menu #agentModelMenu="nzDropdownMenu">
+              <ul nz-menu>
+                @for (m of modelSuggestions(agentForm.providerConnectionId); track m.id) {
+                  <li nz-menu-item (click)="agentForm.model = m.id">{{ m.label }} ({{ m.id }})</li>
+                }
+              </ul>
+            </nz-dropdown-menu>
+          }
+        </div>
+
+        <label>System instruction riêng</label>
+        <textarea nz-input rows="3" [(ngModel)]="agentForm.systemInstruction"></textarea>
+
+        @if (agentForm.id) {
+          <label>Trạng thái</label>
+          <nz-select [(ngModel)]="agentForm.status">
+            @for (s of statusOptions; track s.value) {
+              <nz-option [nzValue]="s.value" [nzLabel]="s.label"></nz-option>
+            }
+          </nz-select>
+        }
+      </div>
+    </ng-container>
+  </nz-modal>
+    }
+    @case ('connections') {
+      <fe-ai-connections-page></fe-ai-connections-page>
+    }
+  }
+</div>

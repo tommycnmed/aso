@@ -1,0 +1,24 @@
+:host {
+  display: inline-flex;
+}
+
+.fe-ai-trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--fe-ink-faint);
+  cursor: pointer;
+  font-size: 14px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fe-ai-trigger:hover {
+  background: var(--fe-primary-soft);
+  color: var(--fe-primary);
+}

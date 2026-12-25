@@ -1,0 +1,122 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2 class="page-title">Nhật ký hoạt động</h2>
+  </div>
+
+  <div class="fe-filter-bar">
+    <nz-input-group nzSearch [nzAddOnAfter]="searchBtn" class="fe-search">
+      <input nz-input [(ngModel)]="search" placeholder="Tìm theo người thực hiện, hành động..." (keyup.enter)="applyFilters()" />
+    </nz-input-group>
+    <ng-template #searchBtn>
+      <button nz-button nzType="primary" nzSearch (click)="applyFilters()">
+        <span nz-icon nzType="search"></span>
+      </button>
+    </ng-template>
+    <nz-select [(ngModel)]="resultFilter" nzPlaceHolder="Kết quả" (ngModelChange)="applyFilters()" class="fe-filter-select">
+      <nz-option nzValue="" nzLabel="Tất cả"></nz-option>
+      <nz-option nzValue="success" nzLabel="Thành công"></nz-option>
+      <nz-option nzValue="failed" nzLabel="Thất bại"></nz-option>
+    </nz-select>
+  </div>
+
+  <fe-data-table
+    [columns]="columns"
+    [data]="rows()"
+    [loading]="loading()"
+    [total]="total()"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+  ></fe-data-table>
+
+  <ng-template #actionsTpl let-row>
+    <a nz-button nzType="link" nzSize="small" (click)="openDetail(row)" title="Chi tiết">
+      <span nz-icon nzType="eye"></span>
+    </a>
+  </ng-template>
+
+  <nz-drawer
+    [nzVisible]="drawerVisible"
+    nzTitle="Chi tiết audit"
+    (nzOnClose)="drawerVisible = false"
+    nzWidth="560"
+  >
+    <ng-container *nzDrawerContent>
+      @if (detailLoading()) {
+        <nz-spin nzTip="Đang tải chi tiết..."></nz-spin>
+      } @else if (detail(); as log) {
+        <nz-descriptions nzTitle="Thông tin chung" nzBordered [nzColumn]="1" nzSize="small">
+          <nz-descriptions-item nzTitle="Thời gian">
+            {{ log.occurredAt | date: 'dd/MM/yyyy HH:mm:ss' }}
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Kết quả">
+            <fe-status-badge [value]="log.result"></fe-status-badge>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Hành động"><code>{{ log.action }}</code></nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Đối tượng">
+            {{ log.resourceType ?? '-' }}
+            @if (log.resourceId) {
+              <span class="fe-audit-id">{{ log.resourceId }}</span>
+            }
+          </nz-descriptions-item>
+        </nz-descriptions>
+
+        <nz-descriptions nzTitle="Tác nhân" nzBordered [nzColumn]="1" nzSize="small" class="fe-audit-block">
+          <nz-descriptions-item nzTitle="Tên">{{ log.actor }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Loại">{{ log.actorType }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Mã tác nhân">
+            <span class="fe-audit-id">{{ log.actorId }}</span>
+          </nz-descriptions-item>
+        </nz-descriptions>
+
+        <nz-descriptions nzTitle="Phạm vi" nzBordered [nzColumn]="1" nzSize="small" class="fe-audit-block">
+          <nz-descriptions-item nzTitle="Công ty">{{ log.tenantId ?? '-' }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Công ty con">{{ log.subTenantId ?? '-' }}</nz-descriptions-item>
+        </nz-descriptions>
+
+        @if (hasPayload(log)) {
+          <div class="fe-audit-block">
+            <h4 class="fe-audit-heading">Dữ liệu</h4>
+            @if (formatPayload(log.inputData); as input) {
+              <div class="fe-audit-payload">
+                <span class="fe-audit-payload-label">Input</span>
+                <pre>{{ input }}</pre>
+              </div>
+            }
+            @if (formatPayload(log.outputData); as output) {
+              <div class="fe-audit-payload">
+                <span class="fe-audit-payload-label">Output</span>
+                <pre>{{ output }}</pre>
+              </div>
+            }
+            @if (formatPayload(log.changes); as changes) {
+              <div class="fe-audit-payload">
+                <span class="fe-audit-payload-label">Changes</span>
+                <pre>{{ changes }}</pre>
+              </div>
+            }
+          </div>
+        }
+
+        <nz-descriptions nzTitle="Kỹ thuật" nzBordered [nzColumn]="1" nzSize="small" class="fe-audit-block">
+          <nz-descriptions-item nzTitle="IP">{{ log.ipAddress ?? '-' }}</nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Request ID">
+            <span class="fe-audit-id">{{ log.requestId ?? '-' }}</span>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="Correlation ID">
+            <span class="fe-audit-id">{{ log.correlationId ?? '-' }}</span>
+          </nz-descriptions-item>
+          <nz-descriptions-item nzTitle="User agent">{{ log.userAgent ?? '-' }}</nz-descriptions-item>
+        </nz-descriptions>
+
+        @if (log.detail) {
+          <nz-descriptions nzTitle="Lỗi" nzBordered [nzColumn]="1" nzSize="small" class="fe-audit-block">
+            <nz-descriptions-item nzTitle="Thông báo">{{ log.detail }}</nz-descriptions-item>
+          </nz-descriptions>
+        }
+      }
+    </ng-container>
+  </nz-drawer>
+</div>

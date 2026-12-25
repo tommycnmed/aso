@@ -1,0 +1,73 @@
+@if (loading) {
+  <div class="fe-org-loading">Đang tải thông tin…</div>
+} @else if (!profile) {
+  <fe-empty-state text="Chưa có thông tin đơn vị"></fe-empty-state>
+} @else {
+  <div class="fe-profile">
+    <div class="fe-profile-meta">
+      <span class="fe-profile-code">Mã: <strong>{{ profile.code }}</strong></span>
+      @if (profile.plan) {
+        <nz-tag>{{ profile.plan }}</nz-tag>
+      }
+      <span class="fe-profile-expiry">Hạn gói: {{ expiryLabel(profile.planExpiresAt) }}</span>
+      <nz-tag [nzColor]="profile.status === 'Active' ? 'green' : 'orange'">{{ profile.status }}</nz-tag>
+      <span class="fe-profile-created">Tạo ngày {{ profile.created | date: 'dd/MM/yyyy' }}</span>
+    </div>
+
+    <div class="fe-profile-grid">
+      <div class="fe-field">
+        <label>Tên tổ chức *</label>
+        <input nz-input [(ngModel)]="form.name" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Tên viết tắt</label>
+        <input nz-input [(ngModel)]="form.shortName" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Mã số thuế</label>
+        <input nz-input [(ngModel)]="form.taxCode" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Email liên hệ</label>
+        <input nz-input [(ngModel)]="form.contactEmail" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Điện thoại</label>
+        <input nz-input [(ngModel)]="form.contactPhone" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Website</label>
+        <input nz-input [(ngModel)]="form.website" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Múi giờ</label>
+        <input nz-input [(ngModel)]="form.timezone" placeholder="Asia/Ho_Chi_Minh" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field">
+        <label>Tiền tệ</label>
+        <input nz-input [(ngModel)]="form.defaultCurrency" placeholder="VND" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field fe-field-wide">
+        <label>Địa chỉ</label>
+        <input nz-input [(ngModel)]="form.address" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field fe-field-wide">
+        <label>Logo (URL)</label>
+        <input nz-input [(ngModel)]="form.logoUrl" [disabled]="!canEdit" />
+      </div>
+      <div class="fe-field fe-field-wide">
+        <label>Mô tả</label>
+        <textarea nz-input rows="3" [(ngModel)]="form.description" [disabled]="!canEdit"></textarea>
+      </div>
+    </div>
+
+    @if (canEdit) {
+      <div class="fe-profile-actions">
+        <button nz-button nzType="primary" [nzLoading]="saving" (click)="save()">
+          <span nz-icon nzType="save"></span> Lưu thay đổi
+        </button>
+        <button nz-button (click)="reset()">Hoàn tác</button>
+      </div>
+    }
+  </div>
+}

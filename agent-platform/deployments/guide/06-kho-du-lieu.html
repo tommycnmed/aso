@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý kho dữ liệu – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html" class="on" aria-current="page">6. Quản lý kho dữ liệu</a><div class="sub"><a href="#m1">Nguồn dữ liệu</a><a href="#m2">Thêm nguồn Lark hoặc TikTok Shop</a><a href="#m3">Thao tác trên một nguồn</a><a href="#m4">Xem dữ liệu đã thu thập</a><a href="#m5">Quản lý toàn bộ dữ liệu</a><a href="#m6">Lịch và lịch sử đồng bộ</a><a href="#m7">Phân dữ liệu cho phòng ban</a></div>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Quản lý kho dữ liệu</h1>
+<p class="who">Dành cho: Quản trị</p>
+<section id="m1">
+<h2>Nguồn dữ liệu</h2>
+<figure><a href="images/kho-nguon.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-nguon.png" width="2256" height="723" style="max-width:min(100%,1000px)" alt="Thẻ Nguồn dữ liệu" loading="lazy"></a><figcaption>Thẻ Nguồn dữ liệu</figcaption></figure><ol class="marks"><li>Năm thẻ của Kho dữ liệu.</li><li>Thêm nguồn mới.</li><li>Trạng thái kết nối.</li><li>Bấm dấu <b>…</b> để mở các thao tác.</li></ol><p class="note">Nguồn “External raw ingestion” nhận dữ liệu do hệ thống khác đẩy vào, nên luôn hiện “Chưa kết nối”. Trạng thái này không phải lỗi.</p>
+</section>
+<section id="m2">
+<h2>Thêm nguồn Lark hoặc TikTok Shop</h2>
+<figure><a href="images/kho-ket-noi-moi.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-ket-noi-moi.png" width="828" height="1065" style="max-width:min(100%,560px)" alt="Tạo nguồn Lark Base" loading="lazy"></a><figcaption>Tạo nguồn Lark Base</figcaption></figure><ol class="steps"><li>Bấm <b>Kết nối mới</b>, đặt tên và chọn loại nguồn.</li><li>Với Lark, dán đường link của Base, wiki, thư mục hoặc trang tính.</li><li>Chọn tần suất đồng bộ rồi bấm <b>Tạo nguồn</b>.</li><li>Trên dòng vừa tạo, bấm <b>…</b>, chọn <b>Kết nối nguồn</b> và đăng nhập tài khoản Lark / TikTok.</li><li>Bấm <b>…</b> → <b>Đồng bộ ngay</b> để lấy dữ liệu lần đầu.</li></ol><p class="note warn">Cần khai báo thông tin ứng dụng Lark / TikTok trên máy chủ trước. Khi chưa khai báo, hệ thống chạy mô phỏng và tạo dữ liệu mẫu.</p>
+</section>
+<section id="m3">
+<h2>Thao tác trên một nguồn</h2>
+<figure><a href="images/kho-menu-nguon.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-menu-nguon.png" width="990" height="888" style="max-width:min(100%,660px)" alt="Menu của nguồn đã kết nối" loading="lazy"></a><figcaption>Menu của nguồn đã kết nối</figcaption></figure><ol class="marks"><li>Kiểm tra kết nối, đồng bộ ngay, tạm dừng lịch, xem trước dữ liệu, xem nhật ký, ngắt kết nối, sửa hoặc xoá nguồn.</li></ol>
+</section>
+<section id="m4">
+<h2>Xem dữ liệu đã thu thập</h2>
+<figure><a href="images/kho-thu-thap.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-thu-thap.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Thẻ Dữ liệu thu thập" loading="lazy"></a><figcaption>Thẻ Dữ liệu thu thập</figcaption></figure><ol class="marks"><li>Chọn nguồn.</li><li>Tìm và lọc bảng dữ liệu (dataset).</li><li>Khi tích chọn nhiều bảng, thanh này hiện ra để gán phòng ban cùng lúc.</li><li>Danh sách bảng. Cuối mỗi dòng có nút xem dữ liệu, đồng bộ và gán phòng ban.</li></ol>
+</section>
+<section id="m5">
+<h2>Quản lý toàn bộ dữ liệu</h2>
+<figure><a href="images/kho-quan-ly.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-quan-ly.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Thẻ Quản lý dữ liệu" loading="lazy"></a><figcaption>Thẻ Quản lý dữ liệu</figcaption></figure><ol class="marks"><li>Tổng quan số bảng, số dòng, số nguồn.</li><li>Tìm kiếm và lọc trên mọi nguồn.</li><li>Mỗi dòng là một bảng dữ liệu.</li></ol><p>Bấm biểu tượng con mắt để xem từng bản ghi gốc:</p><figure><a href="images/kho-du-lieu-tho.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-du-lieu-tho.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Dữ liệu thô của bảng Tồn kho" loading="lazy"></a><figcaption>Dữ liệu thô của bảng Tồn kho</figcaption></figure>
+</section>
+<section id="m6">
+<h2>Lịch và lịch sử đồng bộ</h2>
+<figure><a href="images/kho-dong-bo.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-dong-bo.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Thẻ Luồng đồng bộ" loading="lazy"></a><figcaption>Thẻ Luồng đồng bộ</figcaption></figure><ol class="marks"><li>Bật hoặc tắt tự động đồng bộ.</li><li>Chọn tần suất.</li><li>Lịch sử các lần chạy: trạng thái và số bản ghi.</li></ol>
+</section>
+<section id="m7">
+<h2>Phân dữ liệu cho phòng ban</h2>
+<figure><a href="images/kho-phong-ban.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-phong-ban.png" width="2580" height="1350" style="max-width:min(100%,1000px)" alt="Thẻ Dữ liệu theo phòng ban" loading="lazy"></a><figcaption>Thẻ Dữ liệu theo phòng ban</figcaption></figure><ol class="marks"><li>Lọc nhanh theo phòng ban.</li><li>Tích chọn nhiều bảng để gán cùng lúc.</li><li>Phòng ban đang được dùng bảng này.</li><li>Sửa cho một bảng.</li></ol><figure><a href="images/kho-gan.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kho-gan.png" width="828" height="453" style="max-width:min(100%,560px)" alt="Gán dữ liệu cho phòng ban" loading="lazy"></a><figcaption>Gán dữ liệu cho phòng ban</figcaption></figure><ol class="marks"><li>Tích các phòng ban được dùng.</li><li>Bấm <b>Lưu</b>.</li></ol>
+</section>
+<div class="pager"><span><a href="05-to-chuc-nguoi-dung.html">← Quản lý tổ chức và người dùng</a></span><span><a href="07-ket-noi-ai-va-skill.html">Kết nối AI và quản lý Skill →</a></span></div>
+</main>
+</div>
+</body>
+</html>

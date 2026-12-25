@@ -1,0 +1,113 @@
+<div class="fe-panel">
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Luồng đồng bộ</h3>
+      <p class="fe-panel-hint">
+        Bật/tắt đồng bộ tự động và chọn tần suất cho từng nguồn đã kết nối SSO; theo dõi lịch sử
+        các lần chạy bên dưới.
+      </p>
+    </div>
+    <button nz-button (click)="loadSchedule()">
+      <span nz-icon nzType="reload"></span> Tải lại
+    </button>
+  </div>
+
+  <fe-data-table
+    [columns]="scheduleColumns()"
+    [data]="scheduleRows()"
+    [loading]="scheduleLoading()"
+    [showPagination]="false"
+  ></fe-data-table>
+
+  <ng-template #enabledTpl let-row>
+    <nz-switch
+      [ngModel]="row['syncEnabled']"
+      (ngModelChange)="onToggle(row, $event)"
+      [nzLoading]="savingId() === row['id']"
+      [nzDisabled]="!row['connected']"
+      [title]="row['connected'] ? '' : 'Chưa kết nối SSO'"
+    ></nz-switch>
+  </ng-template>
+
+  <ng-template #freqTpl let-row>
+    <nz-select
+      [ngModel]="row['syncFrequencyMinutes']"
+      (ngModelChange)="onFrequency(row, $event)"
+      [nzDisabled]="!row['syncEnabled'] || !row['connected']"
+      nzSize="small"
+      class="fe-freq-select"
+    >
+      @for (opt of freqOptions; track opt.value) {
+        <nz-option [nzValue]="opt.value" [nzLabel]="opt.label"></nz-option>
+      }
+    </nz-select>
+  </ng-template>
+
+  <div class="fe-sep"></div>
+
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Lịch sử đồng bộ</h3>
+      <p class="fe-panel-hint">Gồm cả các lần chạy tự động (scheduler) và thủ công.</p>
+    </div>
+    <div class="fe-filters">
+      <nz-select
+        [(ngModel)]="filterConnectionId"
+        (ngModelChange)="onJobFilterChange()"
+        nzPlaceHolder="Tất cả nguồn"
+        nzAllowClear
+        class="fe-filter-select"
+      >
+        @for (connection of connections(); track connection.id) {
+          <nz-option [nzValue]="connection.id" [nzLabel]="connection.name"></nz-option>
+        }
+      </nz-select>
+      <nz-select
+        [(ngModel)]="filterStatus"
+        (ngModelChange)="onJobFilterChange()"
+        nzPlaceHolder="Tất cả trạng thái"
+        nzAllowClear
+        class="fe-filter-select"
+      >
+        <nz-option nzValue="completed" nzLabel="Hoàn thành"></nz-option>
+        <nz-option nzValue="failed" nzLabel="Thất bại"></nz-option>
+        <nz-option nzValue="running" nzLabel="Đang chạy"></nz-option>
+      </nz-select>
+      <button nz-button (click)="loadJobs()">
+        <span nz-icon nzType="reload"></span>
+      </button>
+    </div>
+  </div>
+
+  <fe-data-table
+    [columns]="jobColumns()"
+    [data]="jobs()"
+    [loading]="jobsLoading()"
+    [total]="jobsTotal()"
+    [page]="jobsPage()"
+    [pageSize]="jobsPageSize()"
+    (pageChange)="onJobsPage($event)"
+    (pageSizeChange)="onJobsPageSize($event)"
+  ></fe-data-table>
+
+  <ng-template #errorTpl let-row>
+    @if (row['errorMessage']) {
+      <a nz-button nzType="link" nzSize="small" (click)="openError(row)" title="Xem lỗi">
+        <span nz-icon nzType="exclamation-circle" class="fe-error-icon"></span>
+      </a>
+    } @else {
+      <span class="fe-muted">—</span>
+    }
+  </ng-template>
+
+  <nz-modal
+    [(nzVisible)]="errorVisible"
+    nzTitle="Chi tiết lỗi đồng bộ"
+    (nzOnCancel)="errorVisible = false"
+    [nzFooter]="null"
+  >
+    <ng-container *nzModalContent>
+      <pre class="fe-error-text">{{ errorMessage }}</pre>
+    </ng-container>
+  </nz-modal>
+</div>

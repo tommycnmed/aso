@@ -1,0 +1,88 @@
+@if (loading() && !dashboard()) {
+  <div class="fe-vd__pad">
+    <nz-skeleton [nzActive]="true" [nzParagraph]="{ rows: 8 }" />
+  </div>
+} @else if (error(); as e) {
+  @switch (e.kind) {
+    @case ('hidden') {
+      <nz-result nzStatus="info" nzTitle="Dashboard đang tạm ẩn" [nzSubTitle]="e.message" />
+    }
+    @case ('denied') {
+      <nz-result nzStatus="403" nzTitle="Không có quyền xem" [nzSubTitle]="e.message" />
+    }
+    @case ('missing') {
+      <nz-result nzStatus="404" nzTitle="Không tìm thấy dashboard" [nzSubTitle]="e.message" />
+    }
+    @default {
+      <nz-result nzStatus="error" nzTitle="Không tải được dashboard" [nzSubTitle]="e.message">
+        <div nz-result-extra><button nz-button nzType="primary" (click)="retry()">Thử lại</button></div>
+      </nz-result>
+    }
+  }
+} @else if (dashboard(); as d) {
+  <header class="fe-vd__head">
+    <div class="fe-vd__titles">
+      <nz-breadcrumb class="fe-vd__crumbs">
+        @for (c of d.breadcrumb.slice(0, -1); track $index) {
+          <nz-breadcrumb-item>{{ c }}</nz-breadcrumb-item>
+        }
+      </nz-breadcrumb>
+      <h1 class="fe-vd__title">{{ d.name }}</h1>
+      @if (d.description) {
+        <p class="fe-vd__desc">{{ d.description }}</p>
+      }
+    </div>
+    <div class="fe-vd__tools">
+      @if (isMobile() && barFilters().length > 0) {
+        <button nz-button (click)="filtersOpen.set(true)">
+          <span nz-icon nzType="filter"></span> Bộ lọc @if (activeFilterCount() > 0) { ({{ activeFilterCount() }}) }
+        </button>
+      }
+      @if (isMobile() && hasSelection()) {
+        <button nz-button nzType="link" (click)="resetFilters()"><span nz-icon nzType="clear"></span> Xoá lọc</button>
+      }
+      <span class="fe-vd__updated" nz-tooltip [nzTooltipTitle]="autoRefreshMinutes() ? 'Tự làm mới mỗi ' + autoRefreshMinutes() + ' phút' : null">
+        @if (autoRefreshMinutes()) {
+          <span nz-icon nzType="sync"></span>
+        }
+        Cập nhật {{ lastRefresh() | date: 'HH:mm' }}
+      </span>
+      <button nz-button nzType="text" aria-label="Làm mới" nz-tooltip nzTooltipTitle="Làm mới" (click)="refresh()"><span nz-icon nzType="reload"></span></button>
+    </div>
+  </header>
+
+  @if (d.status === 'hidden') {
+    <p class="fe-vd__notice"><span nz-icon nzType="eye-invisible"></span> Dashboard đang tạm ẩn với người xem — bạn thấy vì là quản trị.</p>
+  }
+
+  <div class="fe-vd__body">
+    <fe-dd-dashboard-view
+      [draft]="d.draft"
+      [widgets]="d.widgets"
+      [store]="ctx.store"
+      mode="view"
+      [slug]="d.code"
+      [title]="d.name"
+      [optionsLoader]="optionsLoader"
+      [canExport]="d.canExport"
+      [refreshKey]="ctx.refreshKey()"
+      [showFilterBar]="!isMobile()"
+      [user]="user()"
+    />
+  </div>
+
+  <nz-drawer [nzVisible]="filtersOpen()" nzPlacement="bottom" nzHeight="auto" nzTitle="Bộ lọc" (nzOnClose)="filtersOpen.set(false)">
+    <ng-container *nzDrawerContent>
+      <div class="fe-vd__drawer-filters">
+        @for (f of barFilters(); track f.key) {
+          <fe-dd-filter-control [filter]="f" [value]="ctx.store.values()[f.key]" [allValues]="ctx.store.values()" [loader]="optionsLoader"
+            (valueChange)="ctx.store.set(f.key, $event)" />
+        }
+      </div>
+      <div class="fe-vd__drawer-actions">
+        <button nz-button (click)="resetFilters()" [disabled]="!hasSelection()">Xoá lọc</button>
+        <button nz-button nzType="primary" (click)="filtersOpen.set(false)">Xem kết quả</button>
+      </div>
+    </ng-container>
+  </nz-drawer>
+}

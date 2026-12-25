@@ -1,0 +1,38 @@
+.fe-bad-target {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--fe-ink-muted);
+}
+
+.fe-bad-target strong {
+  color: var(--fe-ink);
+}
+
+.fe-bad-label {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fe-ink);
+}
+
+.fe-bad-mode {
+  margin-bottom: 6px;
+}
+
+.fe-bad-hint {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--fe-ink-muted);
+}
+
+.fe-bad-checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+}
+
+@media (max-width: 560px) {
+  .fe-bad-checks {
+    grid-template-columns: 1fr;
+  }
+}

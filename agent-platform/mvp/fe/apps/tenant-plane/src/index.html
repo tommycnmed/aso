@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+  <head>
+    <meta charset="utf-8" />
+    <title>CN MED</title>
+    <base href="/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="CN MED — dashboard, kho dữ liệu, báo cáo và trợ lý AI."
+    />
+    <meta name="theme-color" content="#4f46e5" />
+    <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" sizes="16x16 32x32 48x48" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180" />
+  </head>
+  <body>
+    <tapp-root></tapp-root>
+
+    <script>
+      (function () {
+        try {
+          var pref = localStorage.getItem('fe-theme') || 'system';
+          var dark =
+            pref === 'dark' ||
+            (pref === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          if (dark) {
+            var link = document.createElement('link');
+            link.id = 'fe-theme-dark';
+            link.rel = 'stylesheet';
+            link.href = 'ng-zorro-dark.css';
+            document.head.appendChild(link);
+          }
+        } catch (e) {
+        }
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cài đặt và vận hành bằng Docker – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html" class="on" aria-current="page">9. Cài đặt và vận hành bằng Docker</a><div class="sub"><a href="#m1">Yêu cầu</a><a href="#m2">Các dịch vụ</a><a href="#m3">Cài đặt trên máy cá nhân</a><a href="#m4">Trạng thái dịch vụ</a><a href="#m5">Cập nhật phiên bản</a><a href="#m6">Sao lưu và khôi phục</a><a href="#m7">Lệnh thường dùng</a><a href="#m8">Xử lý lỗi</a></div>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Cài đặt và vận hành bằng Docker</h1>
+<p class="who">Dành cho: Quản trị hệ thống</p>
+<section id="m1">
+<h2>Yêu cầu</h2>
+<div class="tw"><table><thead><tr><th>Hạng mục</th><th>Yêu cầu</th></tr></thead><tbody><tr><td>Phần mềm</td><td>Docker Engine và Docker Compose v2 (Windows, macOS: Docker Desktop)</td></tr><tr><td>Bộ nhớ</td><td>Hệ thống khi chạy dùng khoảng 2 GB. Nên có từ 8 GB nếu dựng image ngay trên máy đó</td></tr><tr><td>Ổ đĩa</td><td>Tối thiểu 20 GB trống</td></tr><tr><td>Mạng</td><td>Có Internet trong lần dựng đầu để tải image và thư viện</td></tr><tr><td>Máy chủ thật</td><td>Xem <a href="10-trien-khai-server-linux.html">Triển khai trên server Linux</a></td></tr></tbody></table></div><p>Kiểm tra Docker:</p><pre><code>docker version
+docker compose version</code></pre><p>Nếu chưa có Docker, cài theo hướng dẫn chính thức tại <a href="https://docs.docker.com/engine/install/">docs.docker.com</a>.</p>
+</section>
+<section id="m2">
+<h2>Các dịch vụ</h2>
+<div class="tw"><table><thead><tr><th>Dịch vụ</th><th>Chức năng</th><th>Cổng mở trên máy chủ</th></tr></thead><tbody><tr><td><code>gateway</code></td><td>Điểm truy cập duy nhất của người dùng</td><td>127.0.0.1:5090</td></tr><tr><td><code>web</code></td><td>Ứng dụng web</td><td>Không</td></tr><tr><td><code>api</code></td><td>API</td><td>Không</td></tr><tr><td><code>keycloak</code></td><td>Đăng nhập</td><td>127.0.0.1:8091, chỉ dùng để quản trị</td></tr><tr><td><code>mcp</code></td><td>Kết nối Claude</td><td>Không</td></tr><tr><td><code>guide</code></td><td>Tài liệu hướng dẫn</td><td>Không</td></tr><tr><td><code>postgres</code>, <code>redis</code>, <code>rabbitmq</code>, <code>storage</code></td><td>Cơ sở dữ liệu, bộ đệm, hàng đợi, kho file</td><td>Không</td></tr><tr><td><code>migrator</code>, <code>storage-init</code>, <code>storage-permission</code></td><td>Khởi tạo, chạy một lần rồi dừng</td><td>Không</td></tr></tbody></table></div>
+</section>
+<section id="m3">
+<h2>Cài đặt trên máy cá nhân</h2>
+<ol class="steps"><li>Mở cửa sổ lệnh tại thư mục mã nguồn và chuyển vào thư mục triển khai:<pre><code>cd agent-platform/deployments</code></pre></li><li>Dựng và khởi động. Lần đầu cần nhiều thời gian để tải thư viện:<pre><code>docker compose up -d --build</code></pre></li><li>Kiểm tra trạng thái:<pre><code>docker compose ps -a</code></pre></li><li>Mở <code>http://localhost:5090</code> và đăng nhập bằng tài khoản <code>admin</code>. Mật khẩu ban đầu là giá trị <code>INITIAL_USER_PASSWORD</code> trong <code>.env.example</code>.</li></ol><figure><a href="images/dang-nhap.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dang-nhap.png" width="1650" height="960" style="max-width:min(100%,1000px)" alt="Trang đăng nhập khi hệ thống đã sẵn sàng" loading="lazy"></a><figcaption>Trang đăng nhập khi hệ thống đã sẵn sàng</figcaption></figure><p class="note">Dashboard mẫu xuất hiện khoảng 1 phút sau khi dịch vụ <code>api</code> khởi động.</p>
+</section>
+<section id="m4">
+<h2>Trạng thái dịch vụ</h2>
+<p>Kết quả khi hệ thống chạy bình thường:</p><pre><code>SERVICE              STATUS
+api                  Up
+gateway              Up (healthy)
+guide                Up
+keycloak             Up
+mcp                  Up
+postgres             Up (healthy)
+rabbitmq             Up (healthy)
+redis                Up (healthy)
+storage              Up (healthy)
+web                  Up
+migrator             Exited (0)
+storage-init         Exited (0)
+storage-permission   Exited (0)</code></pre><p>Ba dịch vụ khởi tạo có trạng thái <code>Exited (0)</code> là đúng. Trạng thái <code>Restarting</code> hoặc mã thoát khác 0 là lỗi, xem mục <a href="#m8">Xử lý lỗi</a>.</p>
+</section>
+<section id="m5">
+<h2>Cập nhật phiên bản</h2>
+<ol class="steps"><li>Sao lưu theo mục <a href="#m6">Sao lưu và khôi phục</a>.</li><li>Gắn thẻ bản đang chạy để có thể quay lui:<pre><code>for s in api web mcp migrator; do
+  docker tag cnmed-agent-platform-$s:latest cnmed-agent-platform-$s:truoc
+done</code></pre></li><li>Lấy mã nguồn mới, sau đó dựng lại:<pre><code>docker compose up -d --build</code></pre></li></ol><p>Cấu trúc cơ sở dữ liệu được cập nhật tự động. Dữ liệu và người dùng hiện có được giữ nguyên.</p><p>Quay lui khi phiên bản mới không thay đổi cơ sở dữ liệu:</p><pre><code>for s in api web mcp migrator; do
+  docker tag cnmed-agent-platform-$s:truoc cnmed-agent-platform-$s:latest
+done
+docker compose up -d --no-build</code></pre><p class="note">Các lệnh có vòng lặp dùng cho Linux, macOS hoặc Git Bash. Nếu phiên bản mới đã thay đổi cơ sở dữ liệu, cần khôi phục bản sao lưu trước khi chạy lại bản cũ.</p>
+</section>
+<section id="m6">
+<h2>Sao lưu và khôi phục</h2>
+<p>Cơ sở dữ liệu:</p><pre><code>docker compose exec -T postgres pg_dump -U appcore -Fc appcore > cnmed.dump</code></pre><p>Tài khoản đăng nhập, kho file và khoá mã hoá. Hệ thống tạm dừng trong lúc sao lưu:</p><pre><code>docker compose stop
+for v in keycloak-data storage-data api-keys; do
+  docker run --rm -v cnmed-agent-platform_$v:/data:ro -v "$PWD":/backup alpine \
+    tar czf /backup/$v.tar.gz -C /data .
+done
+docker compose start</code></pre><p>Khôi phục cơ sở dữ liệu. Lệnh này xoá dữ liệu hiện tại và thay bằng bản sao lưu:</p><pre><code>docker compose stop api mcp
+docker compose exec -T postgres dropdb -U appcore appcore
+docker compose exec -T postgres createdb -U appcore appcore
+docker compose exec -T postgres pg_restore -U appcore -d appcore &lt; cnmed.dump
+docker compose start api mcp</code></pre><p class="note warn">Lưu bản sao ở máy khác và bảo mật như dữ liệu gốc. Mất <code>api-keys</code> thì phải nhập lại khoá AI và kết nối lại nguồn dữ liệu.</p>
+</section>
+<section id="m7">
+<h2>Lệnh thường dùng</h2>
+<div class="tw"><table><thead><tr><th>Mục đích</th><th>Lệnh</th></tr></thead><tbody><tr><td>Xem trạng thái</td><td><code>docker compose ps -a</code></td></tr><tr><td>Xem nhật ký một dịch vụ</td><td><code>docker compose logs -f api</code></td></tr><tr><td>Khởi động lại một dịch vụ</td><td><code>docker compose restart api</code></td></tr><tr><td>Áp dụng thay đổi trong .env</td><td><code>docker compose up -d</code></td></tr><tr><td>Dừng, giữ dữ liệu</td><td><code>docker compose down</code></td></tr><tr><td>Xoá toàn bộ và làm lại từ đầu</td><td><code>docker compose down -v</code></td></tr><tr><td>Xem bộ nhớ, CPU</td><td><code>docker stats</code></td></tr></tbody></table></div><p class="note warn">Tuỳ chọn <code>-v</code> xoá toàn bộ dữ liệu, gồm cả tài khoản người dùng. Không dùng trên hệ thống thật khi chưa sao lưu.</p>
+</section>
+<section id="m8">
+<h2>Xử lý lỗi</h2>
+<div class="tw"><table><thead><tr><th>Hiện tượng</th><th>Cách xử lý</th></tr></thead><tbody><tr><td>Báo cổng đã được sử dụng</td><td>Đổi <code>GATEWAY_PORT</code> hoặc <code>KEYCLOAK_ADMIN_PORT</code>. Khi đổi <code>GATEWAY_PORT</code>, sửa cả <code>PUBLIC_BASE_URL</code> trước lần chạy đầu</td></tr><tr><td>Đăng nhập báo Invalid parameter: redirect_uri</td><td>Địa chỉ đang mở khác <code>PUBLIC_BASE_URL</code>. Sửa Valid redirect URIs và Web origins của client <code>tenant-plane</code> trong Keycloak</td></tr><tr><td>Trang báo 502</td><td>Dịch vụ phía sau chưa sẵn sàng. Chờ 1 phút; nếu còn lỗi, xem <code>docker compose logs api keycloak</code></td></tr><tr><td>Dịch vụ api không khởi động</td><td>Xem <code>docker compose logs migrator</code></td></tr><tr><td>Không có dashboard</td><td>Kiểm tra đã nạp dữ liệu mẫu hoặc đã đồng bộ dữ liệu, sau đó chạy <code>docker compose restart api</code></td></tr><tr><td>Máy chậm hoặc dừng khi dựng image</td><td>Dựng lần lượt: <code>docker compose build api</code>, <code>docker compose build web</code>, sau đó <code>docker compose up -d</code></td></tr></tbody></table></div>
+</section>
+<div class="pager"><span><a href="08-nhat-ky-va-ho-tro.html">← Nhật ký hoạt động và xử lý sự cố</a></span><span><a href="10-trien-khai-server-linux.html">Triển khai trên server Linux →</a></span></div>
+</main>
+</div>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "domain-user",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/user/src",
+  "prefix": "fe",
+  "projectType": "library",
+  "tags": ["scope:fe-domain-user", "type:domain"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/domains/user/jest.config.ts",
+        "tsConfig": "libs/domains/user/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

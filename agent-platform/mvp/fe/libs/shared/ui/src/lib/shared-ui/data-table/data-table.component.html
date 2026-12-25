@@ -1,0 +1,95 @@
+<div class="fe-table-scroll">
+  <nz-table
+    [nzData]="data"
+    [nzLoading]="loading"
+    [nzFrontPagination]="false"
+    [nzShowPagination]="showPagination"
+    [nzTotal]="total"
+    [nzPageIndex]="page"
+    [nzPageSize]="pageSize"
+    [nzShowSizeChanger]="true"
+    [nzPageSizeOptions]="[10, 20, 50]"
+    [nzNoResult]="emptyText"
+    (nzPageIndexChange)="pageChange.emit($event)"
+    (nzPageSizeChange)="pageSizeChange.emit($event)"
+    nzSize="middle"
+  >
+  <thead>
+    <tr>
+      @if (selectable) {
+        <th
+          nzWidth="44px"
+          [nzChecked]="pageChecked"
+          [nzIndeterminate]="pageIndeterminate"
+          (nzCheckedChange)="onPageChecked($event)"
+        ></th>
+      }
+      @for (col of columns; track col.key) {
+        <th
+          [nzWidth]="col.width ?? null"
+          [nzAlign]="col.align ?? null"
+          [nzSortFn]="col.sortable ? sortFn : null"
+          [nzSortOrder]="sortOrderMap[col.key] ?? null"
+          (nzSortOrderChange)="onSort(col, $event)"
+        >
+          {{ col.title }}
+        </th>
+      }
+      @if (rowActions) {
+        <th [nzWidth]="actionsWidth"></th>
+      }
+    </tr>
+  </thead>
+  <tbody>
+    @for (row of data; track $index) {
+      <tr>
+        @if (selectable) {
+          <td [nzChecked]="isSelected(row)" (nzCheckedChange)="onRowChecked(row, $event)"></td>
+        }
+        @for (col of columns; track col.key) {
+          <td [nzAlign]="col.align ?? null">
+            @switch (col.type) {
+              @case ('status') {
+                <fe-status-badge [value]="cellStatus(row[col.key])"></fe-status-badge>
+              }
+              @case ('money') {
+                {{ cellMoney(row[col.key]) }}
+              }
+              @case ('percent') {
+                {{ cellPercent(row[col.key]) }}
+              }
+              @case ('number') {
+                {{ cellNumber(row[col.key]) }}
+              }
+              @case ('date') {
+                {{ cellDate(row[col.key]) }}
+              }
+              @case ('datetime') {
+                {{ cellDateTime(row[col.key]) }}
+              }
+              @case ('custom') {
+                <ng-container
+                  *ngTemplateOutlet="
+                    col.custom ?? null;
+                    context: { $implicit: row }
+                  "
+                ></ng-container>
+              }
+              @default {
+                {{ row[col.key] }}
+              }
+            }
+          </td>
+        }
+        @if (rowActions) {
+          <td>
+            <ng-container
+              *ngTemplateOutlet="rowActions; context: { $implicit: row }"
+            ></ng-container>
+          </td>
+        }
+      </tr>
+    }
+  </tbody>
+  </nz-table>
+</div>

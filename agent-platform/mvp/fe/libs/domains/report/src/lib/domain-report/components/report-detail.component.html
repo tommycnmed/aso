@@ -1,0 +1,249 @@
+<nz-drawer
+  [nzVisible]="visible"
+  [nzTitle]="report()?.title || 'Chi tiết báo cáo'"
+  [nzWidth]="680"
+  (nzOnClose)="close()"
+>
+  <ng-container *nzDrawerContent>
+    @if (loading()) {
+      <div class="fe-det-loading"><nz-spin nzSize="default"></nz-spin></div>
+    } @else if (report(); as r) {
+      <div class="fe-det">
+        <div class="fe-det-meta">
+          <nz-tag>{{ departmentLabel(r.departmentCode) }}</nz-tag>
+          <fe-status-badge [value]="r.status"></fe-status-badge>
+          <nz-tag [nzColor]="r.source === 'ai' ? 'processing' : 'default'">
+            {{ sourceLabels[r.source] }}
+          </nz-tag>
+          <nz-tag>Kỳ {{ periodLabel(r.period) }}</nz-tag>
+          @if (r.version > 1) {
+            <nz-tag>v{{ r.version }}</nz-tag>
+          }
+        </div>
+
+        <p class="fe-det-sub">
+          Tạo bởi <strong>{{ r.createdByName || '—' }}</strong>
+          · {{ r.createdAt | date: 'dd/MM/yyyy HH:mm' }}
+          @if (r.updatedAt) {
+            · Cập nhật {{ r.updatedAt | date: 'dd/MM/yyyy HH:mm' }}
+          }
+        </p>
+
+        @if (r.description) {
+          <p class="fe-det-desc">{{ r.description }}</p>
+        }
+
+        @if (r.content?.blocks?.length) {
+          <section class="fe-det-blocks">
+            @for (block of r.content!.blocks; track block.id) {
+              <div class="fe-det-block">
+                @if (block.title) {
+                  <h4 class="fe-det-block-title">{{ block.title }}</h4>
+                }
+
+                @if (block.type === 'kpi') {
+                  <div class="fe-det-kpis">
+                    @for (item of block.items; track item.key) {
+                      <div class="fe-det-kpi">
+                        <span class="fe-det-kpi-label">{{ item.label }}</span>
+                        <span class="fe-det-kpi-value">{{ kpiItemValue(item) }}</span>
+                        @if (item.change !== null && item.change !== undefined) {
+                          <span class="fe-det-kpi-change" [class.up]="item.change >= 0">
+                            {{ kpiItemChange(item) }} so với kỳ trước
+                          </span>
+                        }
+                      </div>
+                    }
+                  </div>
+                }
+
+                @if (block.type === 'text') {
+                  <p class="fe-det-text">{{ block.content }}</p>
+                }
+
+                @if (block.type === 'table') {
+                  <div class="fe-det-table">
+                    <table>
+                      <thead>
+                        <tr>
+                          @for (col of block.columns; track col.key) {
+                            <th>{{ col.label }}</th>
+                          }
+                        </tr>
+                      </thead>
+                      <tbody>
+                        @for (row of block.rows; track $index) {
+                          <tr>
+                            @for (col of block.columns; track col.key) {
+                              <td>{{ formatReportValue(row[col.key], col.format) }}</td>
+                            }
+                          </tr>
+                        }
+                      </tbody>
+                    </table>
+                  </div>
+                }
+              </div>
+            }
+          </section>
+        } @else {
+          <p class="fe-det-empty">Báo cáo chưa có nội dung.</p>
+        }
+
+        @if (reviewShare(); as share) {
+          <section class="fe-det-review">
+            <div class="fe-det-review-head">
+              <span nz-icon nzType="audit"></span>
+              <span>
+                Báo cáo đang chờ <strong>{{ departmentLabel(share.toDepartmentCode) }}</strong> duyệt
+              </span>
+            </div>
+            @if (share.message) {
+              <p class="fe-det-review-msg">Lời nhắn: {{ share.message }}</p>
+            }
+            <div class="fe-det-review-actions">
+              <button nz-button nzType="primary" (click)="openApprove()" [nzLoading]="saving()">
+                <span nz-icon nzType="check"></span> Duyệt
+              </button>
+              <button nz-button nzDanger (click)="openReject()" [disabled]="saving()">
+                <span nz-icon nzType="close"></span> Từ chối
+              </button>
+            </div>
+          </section>
+        }
+
+        @if (r.shares.length) {
+          <section class="fe-det-shares">
+            <h4 class="fe-det-block-title">Lịch sử gửi duyệt ({{ r.shares.length }})</h4>
+            @for (share of r.shares; track share.id) {
+              <div class="fe-det-share">
+                <div class="fe-det-share-head">
+                  <span class="fe-det-share-route">
+                    {{ departmentLabel(share.fromDepartmentCode) }}
+                    <span nz-icon nzType="arrow-right"></span>
+                    {{ departmentLabel(share.toDepartmentCode) }}
+                  </span>
+                  <nz-tag
+                    [nzColor]="share.status === 'approved' ? 'success' : share.status === 'rejected' ? 'error' : 'processing'"
+                  >
+                    @if (share.status === 'approved') { Đã duyệt }
+                    @else if (share.status === 'rejected') { Từ chối }
+                    @else { Chờ duyệt }
+                  </nz-tag>
+                </div>
+                <p class="fe-det-share-sub">
+                  Gửi bởi {{ share.sentByName || '—' }} · {{ share.sentAtUtc | date: 'dd/MM/yyyy HH:mm' }}
+                  · bản v{{ share.sentVersion }}
+                </p>
+                @if (share.message) {
+                  <p class="fe-det-share-msg">Lời nhắn: {{ share.message }}</p>
+                }
+                @if (share.status === 'approved') {
+                  <p class="fe-det-share-review">
+                    <span nz-icon nzType="check-circle"></span>
+                    {{ share.reviewedByName || '—' }} đã duyệt
+                    {{ share.reviewedAtUtc ? (share.reviewedAtUtc | date: 'dd/MM/yyyy HH:mm') : '' }}
+                    @if (share.reviewNote) {
+                      — ghi chú: “{{ share.reviewNote }}”
+                    }
+                  </p>
+                }
+                @if (share.status === 'rejected') {
+                  <p class="fe-det-share-review rejected">
+                    <span nz-icon nzType="close-circle"></span>
+                    {{ share.reviewedByName || '—' }} đã từ chối
+                    {{ share.reviewedAtUtc ? (share.reviewedAtUtc | date: 'dd/MM/yyyy HH:mm') : '' }}
+                    — lý do: “{{ share.rejectReason }}”
+                  </p>
+                  @if (share.canResend) {
+                    <p class="fe-det-share-resend">
+                      <span nz-icon nzType="info-circle"></span>
+                      Báo cáo đã được chỉnh sửa — có thể gửi lại cho phòng ban này.
+                    </p>
+                  } @else {
+                    <p class="fe-det-share-resend warn">
+                      <span nz-icon nzType="warning"></span>
+                      Cần chỉnh sửa nội dung trước khi gửi lại phòng ban này.
+                    </p>
+                  }
+                }
+              </div>
+            }
+          </section>
+        }
+
+        @if (r.canEdit || reviewShare()) {
+          <div class="fe-det-actions">
+            @if (r.canEdit) {
+              <button nz-button (click)="onEdit()">
+                <span nz-icon nzType="edit"></span> Sửa báo cáo
+              </button>
+              <button nz-button nzType="primary" (click)="onSend()">
+                <span nz-icon nzType="send"></span> Gửi cho phòng ban khác
+              </button>
+            }
+            @if (reviewShare()) {
+              <span class="fe-det-actions-hint">
+                <span nz-icon nzType="info-circle"></span>
+                Bạn có thể duyệt hoặc từ chối ở phần “Chờ duyệt” phía trên.
+              </span>
+            }
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="fe-det-empty">Chọn một báo cáo để xem chi tiết.</p>
+    }
+
+    <nz-modal
+      [(nzVisible)]="approveVisible"
+      nzTitle="Duyệt báo cáo"
+      [nzOkLoading]="saving()"
+      nzOkText="Duyệt"
+      nzCancelText="Hủy"
+      (nzOnOk)="submitApprove()"
+      (nzOnCancel)="approveVisible = false"
+    >
+      <ng-container *nzModalContent>
+        <div class="fe-form">
+          <p class="fe-det-modal-hint">
+            Người duyệt ({{ departmentLabel(report()?.departmentCode) }}) và thời điểm sẽ được lưu lại.
+          </p>
+          <label>Ghi chú duyệt (không bắt buộc)</label>
+          <textarea
+            nz-input
+            [(ngModel)]="approveNote"
+            [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            placeholder="VD: Số liệu đã đối chiếu, đồng ý phát hành."
+          ></textarea>
+        </div>
+      </ng-container>
+    </nz-modal>
+
+    <nz-modal
+      [(nzVisible)]="rejectVisible"
+      nzTitle="Từ chối báo cáo"
+      [nzOkLoading]="saving()"
+      nzOkText="Từ chối"
+      nzOkDanger
+      nzCancelText="Hủy"
+      (nzOnOk)="submitReject()"
+      (nzOnCancel)="rejectVisible = false"
+    >
+      <ng-container *nzModalContent>
+        <div class="fe-form">
+          <p class="fe-det-modal-hint">
+            Phòng sở hữu sẽ phải chỉnh sửa nội dung trước khi gửi lại.
+          </p>
+          <label>Lý do từ chối *</label>
+          <textarea
+            nz-input
+            [(ngModel)]="rejectReason"
+            [nzAutosize]="{ minRows: 2, maxRows: 4 }"
+            placeholder="VD: Số liệu doanh thu chưa khớp với bảng kê kho."
+          ></textarea>
+        </div>
+      </ng-container>
+    </nz-modal>
+  </ng-container>
+</nz-drawer>

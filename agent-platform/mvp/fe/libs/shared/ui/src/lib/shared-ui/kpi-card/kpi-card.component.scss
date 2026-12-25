@@ -1,0 +1,83 @@
+.fe-kpi-card {
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: 12px;
+  padding: 16px 20px;
+  box-shadow: var(--fe-shadow-card);
+  height: 100%;
+}
+
+.fe-kpi-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.fe-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  font-size: 16px;
+}
+
+.fe-kpi-title {
+  color: var(--fe-ink-muted);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.fe-kpi-action {
+  display: inline-flex;
+  align-items: center;
+  margin-left: auto;
+}
+
+.fe-kpi-value {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--fe-ink);
+  line-height: 1.2;
+}
+
+.fe-kpi-unit {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--fe-ink-muted);
+  margin-left: 4px;
+}
+
+.fe-kpi-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.fe-kpi-change {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 9999px;
+}
+
+.fe-kpi-change.up {
+  color: var(--fe-success);
+  background: var(--fe-success-soft);
+}
+
+.fe-kpi-change.down {
+  color: var(--fe-danger);
+  background: var(--fe-danger-soft);
+}
+
+.fe-kpi-vs {
+  color: var(--fe-ink-faint);
+  font-size: 12px;
+}

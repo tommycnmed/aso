@@ -1,0 +1,160 @@
+<div class="fe-ai-panel" [class.tall]="variant() === 'drawer'" [class.with-sessions]="isDashboard">
+  @if (isDashboard) {
+    <aside class="fe-ai-sessions">
+      <button nz-button nzType="primary" nzBlock (click)="newChat()">
+        <span nz-icon nzType="plus"></span>
+        Cuộc trò chuyện mới
+      </button>
+
+      <div class="fe-ai-sessions-list fe-scroll-thin">
+        @if (sessionsLoading()) {
+          <div class="fe-ai-sessions-loading">
+            <nz-spin nzSize="small"></nz-spin>
+          </div>
+        } @else if (!sessions().length) {
+          <p class="fe-ai-sessions-empty">Chưa có cuộc trò chuyện nào.</p>
+        }
+
+        @for (s of sessions(); track s.threadId) {
+          <div
+            class="fe-ai-session"
+            role="button"
+            tabindex="0"
+            [class.active]="s.threadId === currentThreadId()"
+            (click)="selectSession(s)"
+            (keyup.enter)="selectSession(s)"
+          >
+            <span nz-icon nzType="message" class="fe-ai-session-icon"></span>
+            <div class="fe-ai-session-body">
+              <div class="fe-ai-session-title">{{ s.title || 'Cuộc trò chuyện mới' }}</div>
+              <div class="fe-ai-session-meta">
+                {{ s.lastMessageAtUtc | date: 'dd/MM HH:mm' }} · {{ s.messageCount }} tin nhắn
+              </div>
+            </div>
+            <button
+              type="button"
+              class="fe-ai-session-del"
+              aria-label="Xóa cuộc trò chuyện"
+              title="Xóa cuộc trò chuyện"
+              (click)="removeSession(s, $event)"
+            >
+              <span nz-icon nzType="delete"></span>
+            </button>
+          </div>
+        }
+      </div>
+    </aside>
+  }
+
+  <div class="fe-ai-main">
+  @if (aiInfo(); as info) {
+    <div class="fe-ai-provider" [class.is-demo]="!info.isConfigured" [title]="info.sourceLabel">
+      <span nz-icon [nzType]="info.isConfigured ? 'api' : 'info-circle'"></span>
+      @if (info.isConfigured) {
+        <span class="fe-ai-provider-text">
+          AI trả lời: <strong>{{ info.providerName || info.providerCode }}</strong>@if (info.model) { · {{ info.model }} }
+        </span>
+      } @else {
+        <span class="fe-ai-provider-text">Chưa cấu hình kết nối AI cho phạm vi này — đang trả lời ở chế độ demo (từ snapshot).</span>
+      }
+    </div>
+  }
+
+  @if (mode() === 'widget') {
+    <section class="fe-ai-commentary">
+      <div class="fe-ai-commentary-head">
+        <span nz-icon nzType="bulb"></span>
+        <span>Nhận xét của AI</span>
+        @if (commentary(); as c) {
+          <span class="fe-ai-commentary-model">{{ c.model || 'AI' }}</span>
+        }
+      </div>
+      @if (commentaryLoading()) {
+        <div class="fe-ai-commentary-loading">
+          <nz-spin nzSize="small"></nz-spin>
+        </div>
+      } @else if (commentary(); as c) {
+        <p class="fe-ai-commentary-body">{{ c.commentary }}</p>
+        <div class="fe-ai-commentary-meta">
+          Cập nhật {{ c.generatedAtUtc | date: 'dd/MM/yyyy HH:mm' }}
+        </div>
+      } @else {
+        <p class="fe-ai-commentary-empty">
+          Chưa có nhận xét cho kỳ này. Nhận xét AI sẽ hiển thị khi widget được chụp snapshot.
+        </p>
+      }
+    </section>
+  }
+
+  <section class="fe-ai-chat">
+    <div class="fe-ai-messages fe-scroll-thin" #scrollHost>
+      @if (loadingThread()) {
+        <div class="fe-ai-loading">
+          <nz-spin nzSize="small"></nz-spin>
+        </div>
+      } @else if (!messages().length) {
+        <div class="fe-ai-empty">
+          <p>
+            @if (isDashboard) {
+              Đây là cuộc trò chuyện mới — hỏi AI về toàn bộ dữ liệu dashboard; câu trả lời sẽ
+              được lưu vào phiên này.
+            } @else {
+              Hỏi AI về {{ title() || 'widget này' }} — số liệu bạn đang xem sẽ được gửi kèm câu hỏi.
+            }
+          </p>
+          <div class="fe-ai-chips">
+            @for (s of suggestions; track s) {
+              <button nz-button nzSize="small" (click)="useSuggestion(s)">{{ s }}</button>
+            }
+          </div>
+        </div>
+      }
+
+      @for (m of messages(); track m.id) {
+        <div class="fe-ai-msg" [class.user]="m.role === 'user'">
+          <div class="fe-ai-bubble">{{ m.content }}</div>
+          @if (m.role !== 'user' && m.reportId) {
+            <button type="button" class="fe-ai-report-card" (click)="openReport(m.reportId)">
+              <span nz-icon nzType="file-text" class="fe-ai-report-icon"></span>
+              <span class="fe-ai-report-text">
+                Trợ lý đã tạo báo cáo và lưu vào mục <strong>Báo cáo</strong> theo phòng ban — bấm để mở.
+              </span>
+              <span nz-icon nzType="arrow-right"></span>
+            </button>
+          }
+          <div class="fe-ai-msg-meta">
+            {{ m.createdAt | date: 'HH:mm' }}
+            @if (m.role !== 'user' && m.model) {
+              · {{ m.providerCode ? m.providerCode + ' / ' : '' }}{{ m.model }}
+            }
+          </div>
+        </div>
+      }
+
+      @if (sending()) {
+        <div class="fe-ai-typing">
+          <nz-spin nzSize="small"></nz-spin>
+          <span>AI đang phân tích snapshot…</span>
+        </div>
+      }
+    </div>
+
+    @if (error(); as err) {
+      <div class="fe-ai-error">{{ err }}</div>
+    }
+
+    <div class="fe-ai-input">
+      <textarea
+        nz-input
+        rows="2"
+        [(ngModel)]="draft"
+        placeholder="Nhập câu hỏi về dữ liệu này… (Enter gửi, Shift+Enter xuống dòng)"
+        (keydown.enter)="onEnter($event)"
+      ></textarea>
+      <button nz-button nzType="primary" [disabled]="!draft.trim() || sending()" (click)="send()">
+        <span nz-icon nzType="send"></span>
+      </button>
+    </div>
+  </section>
+  </div>
+</div>

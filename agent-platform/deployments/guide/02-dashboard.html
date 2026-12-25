@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard và trợ lý AI – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html" class="on" aria-current="page">2. Dashboard và trợ lý AI</a><div class="sub"><a href="#m1">Bố cục trang dashboard</a><a href="#m2">Lọc theo thời gian</a><a href="#m3">Các nút trên biểu đồ</a><a href="#m4">Xuất dữ liệu ra Excel</a><a href="#m5">Bảng số liệu</a><a href="#m6">Dashboard kho hàng</a><a href="#m7">Hỏi AI trên từng biểu đồ</a><a href="#m8">Trợ lý AI của cả trang</a><a href="#m9">Xem trên điện thoại</a></div>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html">7. Kết nối AI và quản lý Skill</a>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Dashboard và trợ lý AI</h1>
+<p class="who">Dành cho: Mọi người</p>
+<section id="m1">
+<h2>Bố cục trang dashboard</h2>
+<p>Chọn <b>Dashboard</b> trong menu chính. Dashboard mở toàn màn hình với menu riêng.</p><figure><a href="images/dash-tong-the.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-tong-the.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Một trang dashboard" loading="lazy"></a><figcaption>Một trang dashboard</figcaption></figure><ol class="marks"><li>Chọn phòng ban (chỉ hiện khi bạn xem được nhiều phòng ban).</li><li>Gõ để tìm nhanh một trang.</li><li>Danh sách trang. Thư mục có mũi tên bấm để mở.</li><li>Tên trang và vị trí trong menu.</li><li>Bộ lọc, áp dụng cho các biểu đồ có trường tương ứng.</li><li>Giờ cập nhật và nút làm mới số liệu.</li><li>Về màn hình chính của hệ thống.</li><li>Mở trợ lý AI cho cả trang.</li></ol>
+</section>
+<section id="m2">
+<h2>Lọc theo thời gian</h2>
+<figure><a href="images/dash-loc-ngay.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-loc-ngay.png" width="1398" height="678" style="max-width:min(100%,932px)" alt="Chọn khoảng thời gian" loading="lazy"></a><figcaption>Chọn khoảng thời gian</figcaption></figure><ol class="marks"><li>Bấm vào ô ngày.</li><li>Chọn khoảng có sẵn. Cuộn xuống để thấy thêm lựa chọn.</li></ol><figure><a href="images/dash-da-loc.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-da-loc.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Dashboard sau khi lọc 30 ngày qua" loading="lazy"></a><figcaption>Dashboard sau khi lọc 30 ngày qua</figcaption></figure><ol class="marks"><li>Ô lọc hiện khoảng đang chọn.</li><li><b>Đặt lại</b> để bỏ mọi bộ lọc.</li><li>Khi có lọc ngày, ô chỉ số hiện thêm mức tăng / giảm so với kỳ liền trước.</li></ol><p class="note">Bộ lọc không áp dụng với biểu đồ không có trường dữ liệu tương ứng, ví dụ bảng danh mục không lọc được theo ngày.</p>
+</section>
+<section id="m3">
+<h2>Các nút trên biểu đồ</h2>
+<figure><a href="images/dash-widget.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-widget.png" width="1283" height="492" style="max-width:min(100%,855px)" alt="Biểu đồ và các nút chức năng" loading="lazy"></a><figcaption>Biểu đồ và các nút chức năng</figcaption></figure><ol class="marks"><li>Nguồn số liệu, hiển thị khi đưa chuột vào.</li><li>Hỏi AI về riêng biểu đồ này.</li><li>Tải dữ liệu của biểu đồ.</li><li>Rê chuột trên biểu đồ để xem con số chính xác tại từng điểm.</li></ol><p class="note">Cách viết tắt: <b>N</b> = nghìn, <b>tr</b> = triệu, <b>tỷ</b> = tỷ.</p>
+</section>
+<section id="m4">
+<h2>Xuất dữ liệu ra Excel</h2>
+<figure><a href="images/dash-xuat.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-xuat.png" width="1283" height="492" style="max-width:min(100%,855px)" alt="Xuất dữ liệu của một biểu đồ" loading="lazy"></a><figcaption>Xuất dữ liệu của một biểu đồ</figcaption></figure><ol class="marks"><li>Bấm biểu tượng tải xuống ở góc biểu đồ.</li><li>Chọn <b>Excel (.xlsx)</b> hoặc <b>CSV (.csv)</b>. File chứa đúng phần dữ liệu đang lọc.</li></ol>
+</section>
+<section id="m5">
+<h2>Bảng số liệu</h2>
+<figure><a href="images/dash-bang.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-bang.png" width="1740" height="822" style="max-width:min(100%,1000px)" alt="Khối có nhiều bảng" loading="lazy"></a><figcaption>Khối có nhiều bảng</figcaption></figure><ol class="marks"><li>Chuyển giữa các bảng trong cùng khối.</li><li>Tiêu đề cột. Kéo ngang bảng để xem các cột bị khuất.</li><li>Tổng số dòng và nút chuyển trang.</li></ol>
+</section>
+<section id="m6">
+<h2>Dashboard kho hàng</h2>
+<figure><a href="images/dash-kho.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-kho.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Tổng quan tồn kho (KHO-01)" loading="lazy"></a><figcaption>Tổng quan tồn kho (KHO-01)</figcaption></figure><ol class="marks"><li>Số dòng hàng đang ở mức sắp hết, cần ưu tiên xử lý.</li><li>Lượng có thể bán (xanh dương) so với mức tồn tối thiểu (xanh ngọc).</li><li>Giá trị hàng tồn ở từng kho.</li></ol>
+</section>
+<section id="m7">
+<h2>Hỏi AI trên từng biểu đồ</h2>
+<figure><a href="images/ai-widget.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/ai-widget.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Cửa sổ hỏi AI của một chỉ số" loading="lazy"></a><figcaption>Cửa sổ hỏi AI của một chỉ số</figcaption></figure><ol class="marks"><li>Bấm biểu tượng AI của biểu đồ.</li><li>Chọn câu hỏi gợi ý.</li><li>Hoặc tự gõ câu hỏi rồi nhấn Enter.</li></ol>
+</section>
+<section id="m8">
+<h2>Trợ lý AI của cả trang</h2>
+<figure><a href="images/ai-drawer.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/ai-drawer.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Cửa sổ trợ lý AI" loading="lazy"></a><figcaption>Cửa sổ trợ lý AI</figcaption></figure><ol class="marks"><li>Các cuộc trò chuyện của riêng bạn. Bấm <b>Cuộc trò chuyện mới</b> để bắt đầu chủ đề khác.</li><li>Kết nối AI đang dùng để trả lời.</li><li>Câu hỏi gợi ý.</li><li>Ô nhập câu hỏi. Enter để gửi, Shift + Enter để xuống dòng.</li></ol><figure><a href="images/ai-tra-loi.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/ai-tra-loi.png" width="2160" height="1350" style="max-width:min(100%,1000px)" alt="Câu trả lời ở chế độ demo" loading="lazy"></a><figcaption>Câu trả lời ở chế độ demo</figcaption></figure><ol class="marks"><li>Câu hỏi của bạn.</li><li>Câu trả lời.</li><li>Cuộc trò chuyện được lưu lại để xem sau.</li></ol><p class="note warn">Ảnh chụp khi hệ thống <b>chưa nhập khoá AI</b>, nên câu trả lời chỉ là bản mô phỏng liệt kê số liệu thô. Sau khi quản trị viên nhập khoá ở mục <a href="07-ket-noi-ai-va-skill.html">Kết nối AI</a>, trợ lý sẽ phân tích và diễn giải số liệu.</p><p class="note">Câu hỏi nên nêu rõ chỉ số, thời gian và cách phân nhóm, ví dụ: “Doanh thu livestream 30 ngày qua theo từng ca, ca nào giảm mạnh nhất?”. Cần đối chiếu lại số liệu trước khi đưa vào báo cáo chính thức.</p>
+</section>
+<section id="m9">
+<h2>Xem trên điện thoại</h2>
+<figure><a href="images/dash-dien-thoai.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/dash-dien-thoai.png" width="585" height="1170" style="max-width:min(100%,320px)" alt="Dashboard trên điện thoại" loading="lazy"></a><figcaption>Dashboard trên điện thoại</figcaption></figure><ol class="marks"><li>Mở danh sách trang.</li><li>Mở bộ lọc.</li></ol>
+</section>
+<div class="pager"><span><a href="01-dang-nhap-va-giao-dien.html">← Đăng nhập và giao diện chung</a></span><span><a href="03-bao-cao.html">Lập, gửi và duyệt báo cáo →</a></span></div>
+</main>
+</div>
+</body>
+</html>

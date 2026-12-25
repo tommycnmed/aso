@@ -1,0 +1,44 @@
+[
+  {
+    "key": "ten_cong_ty",
+    "label": "Tên công ty / đơn vị hiển thị trong báo cáo",
+    "type": "text",
+    "default": "CN MED",
+    "required": true
+  },
+  {
+    "key": "trang_thai_loai_tru",
+    "label": "Trạng thái đơn KHÔNG tính doanh thu (phân cách bằng dấu phẩy)",
+    "type": "text",
+    "default": "CANCELLED, UNPAID",
+    "required": true
+  },
+  {
+    "key": "nguong_canh_bao",
+    "label": "Ngưỡng cảnh báo giảm (%)",
+    "type": "number",
+    "default": "10",
+    "required": true
+  },
+  {
+    "key": "so_luong_top",
+    "label": "Số sản phẩm trong bảng top",
+    "type": "number",
+    "default": "5",
+    "required": true
+  },
+  {
+    "key": "muc_tieu_tuan",
+    "label": "Mục tiêu doanh thu tuần (VNĐ, 0 = không đặt)",
+    "type": "number",
+    "default": "0",
+    "required": false
+  },
+  {
+    "key": "tao_dashboard",
+    "label": "Tự động tạo dashboard sau khi lập báo cáo",
+    "type": "boolean",
+    "default": "false",
+    "required": false
+  }
+]

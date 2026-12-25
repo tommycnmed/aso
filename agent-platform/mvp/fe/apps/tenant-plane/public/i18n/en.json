@@ -1,0 +1,39 @@
+{
+  "shell": {
+    "logout": "Log out",
+    "theme": {
+      "toDark": "Switch to dark mode",
+      "toLight": "Switch to light mode"
+    }
+  },
+  "scope": {
+    "all": "All scopes"
+  },
+  "status": {
+    "active": "Active",
+    "running": "Running",
+    "success": "Success",
+    "approved": "Approved",
+    "connected": "Connected",
+    "published": "Published",
+    "inactive": "Inactive",
+    "ended": "Ended",
+    "draft": "Draft",
+    "locked": "Locked",
+    "paused": "Paused",
+    "disabled": "Disabled",
+    "rejected": "Rejected",
+    "pending": "Pending",
+    "syncing": "Syncing",
+    "not_connected": "Not connected",
+    "push": "Received via API",
+    "processing": "Processing",
+    "warning": "Warning",
+    "error": "Error",
+    "failed": "Failed",
+    "exception": "Exception",
+    "disconnected": "Disconnected",
+    "completed": "Completed",
+    "cancelled": "Cancelled"
+  }
+}

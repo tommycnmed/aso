@@ -1,0 +1,100 @@
+.fe-conn-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.fe-conn-sub {
+  margin: 4px 0 0;
+  color: var(--fe-ink-muted);
+  font-size: 13px;
+  max-width: 760px;
+}
+
+.fe-conn-filters {
+  display: flex;
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.fe-conn-effective {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  margin-bottom: 12px;
+  border: 1px solid var(--fe-border);
+  border-radius: 12px;
+  background: var(--fe-surface);
+  color: var(--fe-ink-muted);
+}
+
+.fe-conn-effective.is-on {
+  border-color: var(--fe-primary);
+  color: var(--fe-ink);
+}
+
+.fe-conn-effective-body {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fe-conn-filter {
+  min-width: 220px;
+}
+
+.fe-conn-muted {
+  color: var(--fe-ink-faint);
+  font-size: 13px;
+}
+
+.fe-conn-hint {
+  color: var(--fe-ink-faint);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+.fe-conn-hint-inline {
+  color: var(--fe-ink-faint);
+  font-weight: 400;
+  font-size: 12px;
+}
+
+.fe-conn-model-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fe-conn-model-row input {
+  flex: 1;
+}
+
+.fe-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.fe-form label {
+  font-size: 13px;
+  color: var(--fe-ink-muted);
+  margin-top: 4px;
+}
+
+@media (max-width: 768px) {
+  .fe-conn-header {
+    flex-direction: column;
+  }
+
+  .fe-conn-filters {
+    flex-wrap: wrap;
+  }
+
+  .fe-conn-filter {
+    min-width: 100%;
+  }
+}

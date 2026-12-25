@@ -1,0 +1,21 @@
+{
+  "name": "shared-dashboard-runtime",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/shared/dashboard-runtime/src",
+  "prefix": "fe",
+  "projectType": "library",
+  "tags": ["scope:fe-shared", "type:ui"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/shared/dashboard-runtime/jest.config.ts",
+        "tsConfig": "libs/shared/dashboard-runtime/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

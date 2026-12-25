@@ -1,0 +1,29 @@
+<div class="page-container">
+  <div class="page-header">
+    <h2 class="page-title">Kho dữ liệu</h2>
+  </div>
+
+  <nz-tabs [nzSelectedIndex]="activeTabIndex()" (nzSelectedIndexChange)="onTabIndexChange($event)">
+    @for (tab of tabs; track tab.key) {
+      <nz-tab [nzTitle]="tab.label"></nz-tab>
+    }
+  </nz-tabs>
+
+  @switch (activeTab()) {
+    @case ('sources') {
+      <fe-data-hub-sources-panel></fe-data-hub-sources-panel>
+    }
+    @case ('datasets') {
+      <fe-data-hub-datasets-panel></fe-data-hub-datasets-panel>
+    }
+    @case ('manage') {
+      <fe-data-hub-manage-panel></fe-data-hub-manage-panel>
+    }
+    @case ('sync') {
+      <fe-data-hub-sync-flow-panel></fe-data-hub-sync-flow-panel>
+    }
+    @default {
+      <fe-data-hub-departments-panel></fe-data-hub-departments-panel>
+    }
+  }
+</div>

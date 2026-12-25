@@ -1,0 +1,196 @@
+<div class="fe-panel">
+  <div class="fe-panel-toolbar">
+    <div class="fe-panel-filters">
+      <input nz-input class="fe-panel-search" placeholder="Tìm theo tên hoặc email" [(ngModel)]="search" />
+      @if (scope.type !== 'department') {
+        <nz-select
+          class="fe-panel-select"
+          nzPlaceHolder="Phòng ban"
+          nzAllowClear
+          [(ngModel)]="departmentFilter"
+          (ngModelChange)="onFilterChange()"
+        >
+          @for (dept of departmentOptions; track dept.code) {
+            <nz-option [nzValue]="dept.code" [nzLabel]="dept.label"></nz-option>
+          }
+        </nz-select>
+      }
+      @if (isTenantAdmin && scope.type === 'tenant') {
+        <nz-select
+          class="fe-panel-select"
+          nzPlaceHolder="Công ty con"
+          nzAllowClear
+          [(ngModel)]="subTenantFilter"
+          (ngModelChange)="onFilterChange()"
+        >
+          @for (sub of subTenantOptions; track sub.id) {
+            <nz-option [nzValue]="sub.id" [nzLabel]="sub.name"></nz-option>
+          }
+        </nz-select>
+      }
+    </div>
+    @if (isAdmin || isDeptManager) {
+      <button nz-button nzType="primary" (click)="openCreate()">
+        <span nz-icon nzType="user-add"></span> Thêm người dùng
+      </button>
+    }
+  </div>
+
+  <div class="fe-panel-context">
+    @if (scope.type === 'department') {
+      Đang xem phòng ban: <strong>{{ scopeName }}</strong>
+    } @else if (scope.type === 'sub_tenant') {
+      Đang xem công ty con: <strong>{{ scopeName }}</strong>
+    } @else {
+      Đang xem toàn tập đoàn: <strong>{{ scopeName }}</strong>
+    }
+  </div>
+
+  <fe-data-table
+    [columns]="columns"
+    [data]="rows"
+    [loading]="loading"
+    [total]="total"
+    [page]="page"
+    [pageSize]="pageSize"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+    emptyText="Chưa có người dùng"
+  ></fe-data-table>
+</div>
+
+<ng-template #actionsTpl let-row>
+  @if (isAdmin || isDeptManager) {
+    <a nz-button nzType="link" nzSize="small" (click)="openEdit(row)" title="Sửa">
+      <span nz-icon nzType="edit"></span>
+    </a>
+  }
+  @if (isAdmin) {
+    @if (row.status === 'active') {
+      <a nz-button nzType="link" nzSize="small" (click)="toggleActive(row)" title="Khoá">
+        <span nz-icon nzType="lock"></span>
+      </a>
+    } @else {
+      <a nz-button nzType="link" nzSize="small" (click)="toggleActive(row)" title="Mở khoá">
+        <span nz-icon nzType="unlock"></span>
+      </a>
+    }
+    <a
+      nz-button
+      nzType="link"
+      nzSize="small"
+      nz-popconfirm
+      nzPopconfirmTitle="Xóa người dùng này?"
+      (nzOnConfirm)="remove(row)"
+      title="Xóa"
+    >
+      <span nz-icon nzType="delete"></span>
+    </a>
+  }
+</ng-template>
+
+<nz-modal
+  [(nzVisible)]="showForm"
+  [nzTitle]="form.id ? 'Cập nhật người dùng' : 'Thêm người dùng'"
+  (nzOnOk)="save()"
+  (nzOnCancel)="showForm = false"
+  [nzOkLoading]="saving"
+  nzOkText="Lưu"
+  nzCancelText="Hủy"
+>
+  <ng-container *nzModalContent>
+    <div class="fe-user-form">
+      <label>Họ tên *</label>
+      <input nz-input [(ngModel)]="form.fullName" />
+
+      <label>Tên đăng nhập</label>
+      <input
+        nz-input
+        [(ngModel)]="form.username"
+        [disabled]="!!form.id"
+        placeholder="Để trống sẽ dùng email"
+      />
+
+      <label>Email *</label>
+      <input nz-input [(ngModel)]="form.email" />
+
+      <label>Vai trò</label>
+      <nz-select [(ngModel)]="form.role">
+        @for (role of roleOptions; track role.value) {
+          <nz-option [nzValue]="role.value" [nzLabel]="role.label"></nz-option>
+        }
+      </nz-select>
+
+      <label>Phòng ban</label>
+      @if (isDeptManager) {
+        <input nz-input [ngModel]="departmentLabel(form.departmentCode)" [disabled]="true" />
+      } @else {
+        <nz-select [(ngModel)]="form.departmentCode" nzPlaceHolder="Chọn phòng ban" nzAllowClear>
+          @for (dept of departmentOptions; track dept.code) {
+            <nz-option [nzValue]="dept.code" [nzLabel]="dept.label"></nz-option>
+          }
+        </nz-select>
+      }
+
+      @if (isTenantAdmin) {
+        <label>Công ty con</label>
+        <nz-select [(ngModel)]="form.subTenantId" nzPlaceHolder="Cấp tập đoàn" nzAllowClear>
+          @for (sub of subTenantOptions; track sub.id) {
+            <nz-option [nzValue]="sub.id" [nzLabel]="sub.name"></nz-option>
+          }
+        </nz-select>
+      }
+
+      @if (form.id && isAdmin) {
+        <label>Trạng thái hoạt động</label>
+        <nz-switch [(ngModel)]="form.isActive" nzCheckedChildren="Hoạt động" nzUnCheckedChildren="Đã khoá"></nz-switch>
+      }
+    </div>
+  </ng-container>
+</nz-modal>
+
+<nz-modal
+  [(nzVisible)]="showCreatedUser"
+  nzTitle="Đã tạo người dùng"
+  [nzFooter]="null"
+  (nzOnCancel)="showCreatedUser = false"
+>
+  <ng-container *nzModalContent>
+    @if (createdUser; as created) {
+      <div class="fe-created-user">
+        <p>Tài khoản đăng nhập đã được tạo cho <strong>{{ created.email }}</strong>.</p>
+
+        @if (created.temporaryPassword) {
+          <p class="fe-created-hint">
+            Bàn giao mật khẩu tạm dưới đây cho người dùng. Hệ thống sẽ yêu cầu đổi mật khẩu ở lần
+            đăng nhập đầu tiên.
+          </p>
+          <div class="fe-credential">
+            <span class="fe-credential-label">Tên đăng nhập</span>
+            <code>{{ created.username }}</code>
+          </div>
+          <div class="fe-credential">
+            <span class="fe-credential-label">Mật khẩu tạm</span>
+            <code class="fe-password">{{ created.temporaryPassword }}</code>
+            <button nz-button nzSize="small" (click)="copyTemporaryPassword()">
+              <span nz-icon nzType="copy"></span> Copy
+            </button>
+          </div>
+        } @else if (created.inviteEmailSent) {
+          <p class="fe-created-hint">
+            Hệ thống đã gửi email đặt mật khẩu tới <strong>{{ created.email }}</strong>.
+          </p>
+        } @else if (created.accountAlreadyExisted) {
+          <p class="fe-created-hint">
+            Tài khoản đăng nhập đã tồn tại từ trước — mật khẩu được giữ nguyên.
+          </p>
+        }
+
+        <div class="fe-created-actions">
+          <button nz-button nzType="primary" (click)="showCreatedUser = false">Đóng</button>
+        </div>
+      </div>
+    }
+  </ng-container>
+</nz-modal>

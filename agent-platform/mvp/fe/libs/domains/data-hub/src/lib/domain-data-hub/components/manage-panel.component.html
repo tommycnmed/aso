@@ -1,0 +1,177 @@
+<div class="fe-panel">
+  <div class="fe-panel-header">
+    <div>
+      <h3 class="fe-panel-title">Quản lý dữ liệu</h3>
+      <p class="fe-panel-hint">
+        Toàn bộ dataset thu thập của công ty ở một màn: tìm kiếm, lọc theo nguồn/loại/trạng
+        thái/phòng ban, xem dữ liệu thô, đồng bộ lại và gán phòng ban. Dữ liệu do hệ thống ngoài
+        đẩy vào qua API có nhãn “API” — bấm biểu tượng lịch sử để xem và xóa theo từng lô.
+      </p>
+    </div>
+    <button nz-button (click)="load()">
+      <span nz-icon nzType="reload"></span> Tải lại
+    </button>
+  </div>
+
+  <div class="fe-mg-stats">
+    <div class="fe-mg-stat">
+      <span class="fe-mg-stat-value">{{ stats().datasets }}</span>
+      <span class="fe-mg-stat-label">Dataset</span>
+    </div>
+    <div class="fe-mg-stat">
+      <span class="fe-mg-stat-value">{{ fmtNumber(stats().records) }}</span>
+      <span class="fe-mg-stat-label">Dòng dữ liệu</span>
+    </div>
+    <div class="fe-mg-stat">
+      <span class="fe-mg-stat-value">{{ stats().sources }}</span>
+      <span class="fe-mg-stat-label">Nguồn có dữ liệu</span>
+    </div>
+    <div class="fe-mg-stat">
+      <span class="fe-mg-stat-value">{{ stats().pushDatasets }}</span>
+      <span class="fe-mg-stat-label">Đẩy vào qua API</span>
+    </div>
+  </div>
+
+  <div class="fe-mg-toolbar">
+    <input
+      nz-input
+      class="fe-mg-search"
+      placeholder="Tìm theo tên hoặc mã dataset…"
+      [ngModel]="search()"
+      (ngModelChange)="onSearch($event)"
+    />
+
+    <nz-select
+      class="fe-mg-filter"
+      nzPlaceHolder="Nguồn dữ liệu"
+      nzAllowClear
+      [ngModel]="filterSourceId()"
+      (ngModelChange)="onSourceFilter($event)"
+    >
+      @for (option of sourceOptions(); track option.value) {
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      class="fe-mg-filter"
+      nzPlaceHolder="Loại dữ liệu"
+      nzAllowClear
+      [ngModel]="filterKind()"
+      (ngModelChange)="onKindFilter($event)"
+    >
+      @for (option of kindOptions(); track option.value) {
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      class="fe-mg-filter"
+      nzPlaceHolder="Trạng thái"
+      nzAllowClear
+      [ngModel]="filterStatus()"
+      (ngModelChange)="onStatusFilter($event)"
+    >
+      @for (option of statusOptions(); track option.value) {
+        <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+      }
+    </nz-select>
+
+    <nz-select
+      class="fe-mg-filter"
+      nzPlaceHolder="Phòng ban"
+      nzAllowClear
+      [ngModel]="filterDepartment()"
+      (ngModelChange)="onDepartmentFilter($event)"
+    >
+      @for (dept of departments; track dept.code) {
+        <nz-option [nzValue]="dept.code" [nzLabel]="dept.label"></nz-option>
+      }
+    </nz-select>
+
+    <button
+      nz-button
+      [nzType]="pushOnly() ? 'primary' : 'default'"
+      (click)="togglePushOnly()"
+      title="Chỉ hiện dataset nhận dữ liệu do hệ thống ngoài đẩy vào qua API"
+    >
+      <span nz-icon nzType="cloud-download"></span> Đẩy vào qua API
+    </button>
+
+    @if (hasFilters()) {
+      <button nz-button (click)="clearFilters()">
+        <span nz-icon nzType="close-circle"></span> Xoá lọc
+      </button>
+    }
+  </div>
+
+  <fe-data-table
+    [columns]="columns()"
+    [data]="pagedRows()"
+    [loading]="loading()"
+    [total]="filteredRows().length"
+    [page]="page()"
+    [pageSize]="pageSize()"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+    actionsWidth="120px"
+    emptyText="Không có dataset phù hợp bộ lọc"
+  ></fe-data-table>
+
+  <ng-template #nameTpl let-row>
+    <div class="fe-mg-name">
+      <div class="fe-mg-name-line">
+        <span class="fe-mg-name-main" [title]="row['name']">{{ row['name'] }}</span>
+        @if (row['isPushSource']) {
+          <nz-tag nzColor="geekblue">API</nz-tag>
+        }
+      </div>
+      <span class="fe-mg-name-code">{{ row['code'] }}</span>
+    </div>
+  </ng-template>
+
+  <ng-template #actionsTpl let-row>
+    <a
+      nz-button
+      nzType="link"
+      nzSize="small"
+      (click)="viewRecords($any(row))"
+      title="Xem dữ liệu thô"
+    >
+      <span nz-icon nzType="eye"></span>
+    </a>
+    @if (row['isPushSource']) {
+      <a nz-button nzType="link" nzSize="small" (click)="openBatches($any(row))" title="Quản lý lô">
+        <span nz-icon nzType="history"></span>
+      </a>
+    }
+    @if (row['connected']) {
+      <a nz-button nzType="link" nzSize="small" (click)="resync($any(row))" title="Đồng bộ lại dataset">
+        <span nz-icon nzType="sync"></span>
+      </a>
+    }
+    @if (canAssign) {
+      <a nz-button nzType="link" nzSize="small" (click)="openAssign($any(row))" title="Gán phòng ban">
+        <span nz-icon nzType="edit"></span>
+      </a>
+    }
+  </ng-template>
+
+  <fe-data-hub-assign-departments-modal
+    [target]="assignTarget()"
+    (closed)="assignTarget.set(null)"
+    (saved)="load()"
+  ></fe-data-hub-assign-departments-modal>
+
+  <fe-data-hub-records-drawer
+    [target]="recordsTarget()"
+    (closed)="recordsTarget.set(null)"
+  ></fe-data-hub-records-drawer>
+
+  <fe-data-hub-batches-drawer
+    [target]="batchesTarget()"
+    (closed)="batchesTarget.set(null)"
+    (changed)="load()"
+  ></fe-data-hub-batches-drawer>
+</div>

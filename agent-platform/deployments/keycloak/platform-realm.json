@@ -1,0 +1,315 @@
+{
+  "realm": "platform",
+  "enabled": true,
+  "displayName": "CN MED",
+  "displayNameHtml": "<div class=\"ap-brand\"><span class=\"ap-brand-mark\">C</span><span class=\"ap-brand-text\"><strong>CN MED</strong><small>Dữ liệu, dashboard và trợ lý AI cho doanh nghiệp</small></span></div>",
+  "loginTheme": "cnmed",
+  "internationalizationEnabled": true,
+  "supportedLocales": [
+    "vi",
+    "en"
+  ],
+  "defaultLocale": "vi",
+  "sslRequired": "none",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "permanentLockout": false,
+  "maxFailureWaitSeconds": 900,
+  "minimumQuickLoginWaitSeconds": 60,
+  "waitIncrementSeconds": 60,
+  "quickLoginCheckMilliSeconds": 1000,
+  "maxDeltaTimeSeconds": 43200,
+  "failureFactor": 30,
+  "roles": {
+    "realm": [
+      {
+        "name": "TenantAdmin",
+        "description": "Quản trị công ty"
+      },
+      {
+        "name": "TenantUser",
+        "description": "Người dùng"
+      },
+      {
+        "name": "RawDataIngest",
+        "description": "Tài khoản dịch vụ đẩy dữ liệu thô vào Kho dữ liệu"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "appcore-api",
+      "name": "AppCore API",
+      "enabled": true,
+      "bearerOnly": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [],
+      "webOrigins": []
+    },
+    {
+      "clientId": "tenant-plane",
+      "name": "CN MED Web",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "directAccessGrantsEnabled": false,
+      "standardFlowEnabled": true,
+      "redirectUris": [
+        "${PUBLIC_BASE_URL}/*"
+      ],
+      "webOrigins": [
+        "${PUBLIC_BASE_URL}"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      }
+    },
+    {
+      "clientId": "user-admin",
+      "name": "User administration",
+      "description": "Tài khoản dịch vụ để API tạo / khoá tài khoản đăng nhập.",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "${KEYCLOAK_USER_ADMIN_SECRET}",
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [],
+      "webOrigins": []
+    },
+    {
+      "clientId": "data-sync-ingest",
+      "name": "Data sync ingest",
+      "description": "Tài khoản dịch vụ đẩy dữ liệu thô qua API.",
+      "enabled": true,
+      "publicClient": false,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": true,
+      "redirectUris": [],
+      "webOrigins": [],
+      "protocolMappers": [
+        {
+          "name": "appcore-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.client.audience": "appcore-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "secret": "${KEYCLOAK_INGEST_SECRET}"
+    },
+    {
+      "clientId": "claude-mcp",
+      "name": "Claude",
+      "description": "Kết nối Claude (PKCE).",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "redirectUris": [
+        "https://claude.ai/api/mcp/auth_callback"
+      ],
+      "webOrigins": [
+        "https://claude.ai"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "aud-appcore-mcp",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "appcore-mcp",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        },
+        {
+          "name": "aud-appcore-api",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "appcore-api",
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "service-account-user-admin",
+      "enabled": true,
+      "serviceAccountClientId": "user-admin",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users",
+          "view-realm"
+        ]
+      }
+    },
+    {
+      "username": "service-account-data-sync-ingest",
+      "enabled": true,
+      "serviceAccountClientId": "data-sync-ingest",
+      "realmRoles": [
+        "default-roles-platform",
+        "RawDataIngest"
+      ]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Nguyễn",
+      "lastName": "Minh Anh",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantAdmin"
+      ]
+    },
+    {
+      "username": "kinhdoanh",
+      "enabled": true,
+      "email": "kinhdoanh@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Trần",
+      "lastName": "Thu Hà",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    },
+    {
+      "username": "nhanvien",
+      "enabled": true,
+      "email": "nhanvien@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Lê",
+      "lastName": "Hoàng Nam",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    },
+    {
+      "username": "marketing",
+      "enabled": true,
+      "email": "marketing@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Phạm",
+      "lastName": "Khánh Linh",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    },
+    {
+      "username": "kho",
+      "enabled": true,
+      "email": "kho@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Vũ",
+      "lastName": "Đức Long",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    },
+    {
+      "username": "ketoan",
+      "enabled": true,
+      "email": "ketoan@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Đỗ",
+      "lastName": "Thanh Mai",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    },
+    {
+      "username": "vanhanh",
+      "enabled": true,
+      "email": "vanhanh@cnmed.example",
+      "emailVerified": true,
+      "firstName": "Bùi",
+      "lastName": "Quang Huy",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "${INITIAL_USER_PASSWORD}",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-platform",
+        "TenantUser"
+      ]
+    }
+  ]
+}

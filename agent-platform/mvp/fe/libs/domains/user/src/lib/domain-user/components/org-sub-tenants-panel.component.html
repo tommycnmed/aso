@@ -1,0 +1,125 @@
+<div class="fe-panel">
+  <div class="fe-panel-toolbar">
+    <div class="fe-panel-filters">
+      <input
+        nz-input
+        class="fe-panel-search"
+        placeholder="Tìm theo tên hoặc mã"
+        [(ngModel)]="search"
+      />
+      <nz-select
+        class="fe-panel-status"
+        nzPlaceHolder="Trạng thái"
+        nzAllowClear
+        [(ngModel)]="statusFilter"
+        (ngModelChange)="onFilterChange()"
+      >
+        @for (option of statusOptions; track option.value) {
+          <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+        }
+      </nz-select>
+    </div>
+    <button nz-button nzType="primary" (click)="openCreate()">
+      <span nz-icon nzType="plus"></span> Thêm công ty con
+    </button>
+  </div>
+
+  <fe-data-table
+    [columns]="columns"
+    [data]="visibleRows"
+    [loading]="loading"
+    [total]="total"
+    [page]="page"
+    [pageSize]="pageSize"
+    (pageChange)="onPage($event)"
+    (pageSizeChange)="onPageSize($event)"
+    [rowActions]="actionsTpl"
+    emptyText="Chưa có công ty con"
+  ></fe-data-table>
+</div>
+
+<ng-template #actionsTpl let-row>
+  <a nz-button nzType="link" nzSize="small" (click)="openEdit(row)" title="Sửa">
+    <span nz-icon nzType="edit"></span>
+  </a>
+  <a
+    nz-button
+    nzType="link"
+    nzSize="small"
+    nz-popconfirm
+    nzPopconfirmTitle="Xoá công ty con này? Người dùng thuộc công ty con phải được chuyển hoặc khoá trước."
+    (nzOnConfirm)="remove(row)"
+    title="Xoá"
+  >
+    <span nz-icon nzType="delete"></span>
+  </a>
+</ng-template>
+
+<nz-modal
+  [(nzVisible)]="showForm"
+  [nzTitle]="editingId ? 'Cập nhật công ty con' : 'Thêm công ty con'"
+  (nzOnOk)="save()"
+  (nzOnCancel)="showForm = false"
+  [nzOkLoading]="saving"
+  nzOkText="Lưu"
+  nzCancelText="Hủy"
+  nzWidth="640px"
+>
+  <ng-container *nzModalContent>
+    <div class="fe-sub-tenant-form">
+      <div class="fe-field">
+        <label>Tên công ty con *</label>
+        <input nz-input [(ngModel)]="form.name" />
+      </div>
+      <div class="fe-field">
+        <label>Mã định danh *</label>
+        <input nz-input [(ngModel)]="form.code" placeholder="VD: CN_SUB_A" />
+      </div>
+      <div class="fe-field">
+        <label>Trạng thái</label>
+        <nz-select [(ngModel)]="form.status">
+          @for (option of statusOptions; track option.value) {
+            <nz-option [nzValue]="option.value" [nzLabel]="option.label"></nz-option>
+          }
+        </nz-select>
+      </div>
+      <div class="fe-field fe-field-switch">
+        <label>Kế thừa cấu hình từ công ty mẹ</label>
+        <nz-switch [(ngModel)]="form.inheritsFromTenant"></nz-switch>
+      </div>
+
+      <div class="fe-field">
+        <label>Tên viết tắt</label>
+        <input nz-input [(ngModel)]="form.shortName" />
+      </div>
+      <div class="fe-field">
+        <label>Mã số thuế</label>
+        <input nz-input [(ngModel)]="form.taxCode" />
+      </div>
+      <div class="fe-field">
+        <label>Email liên hệ</label>
+        <input nz-input [(ngModel)]="form.contactEmail" />
+      </div>
+      <div class="fe-field">
+        <label>Điện thoại</label>
+        <input nz-input [(ngModel)]="form.contactPhone" />
+      </div>
+      <div class="fe-field">
+        <label>Website</label>
+        <input nz-input [(ngModel)]="form.website" />
+      </div>
+      <div class="fe-field">
+        <label>Logo (URL)</label>
+        <input nz-input [(ngModel)]="form.logoUrl" />
+      </div>
+      <div class="fe-field fe-field-wide">
+        <label>Địa chỉ</label>
+        <input nz-input [(ngModel)]="form.address" />
+      </div>
+      <div class="fe-field fe-field-wide">
+        <label>Mô tả</label>
+        <textarea nz-input rows="2" [(ngModel)]="form.description"></textarea>
+      </div>
+    </div>
+  </ng-container>
+</nz-modal>

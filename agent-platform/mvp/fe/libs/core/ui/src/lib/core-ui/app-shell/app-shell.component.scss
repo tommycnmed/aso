@@ -1,0 +1,131 @@
+.fe-shell {
+  min-height: 100vh;
+}
+
+.fe-shell-sider {
+  border-right: 1px solid var(--fe-border);
+}
+
+.fe-shell-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 56px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--fe-border);
+}
+
+.fe-shell-logo-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--fe-primary);
+  color: #fff;
+  font-weight: 700;
+}
+
+.fe-shell-logo-title {
+  font-weight: 600;
+  color: var(--fe-ink);
+  font-size: 15px;
+}
+
+.fe-shell-menu {
+  border-inline-end: none;
+  padding: 8px;
+}
+
+.fe-shell-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 56px;
+  padding: 0 24px;
+  background: var(--fe-surface);
+  border-bottom: 1px solid var(--fe-border);
+  line-height: 56px;
+}
+
+.fe-shell-header-left,
+.fe-shell-header-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.fe-theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fe-ink-muted);
+  cursor: pointer;
+  font-size: 16px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.fe-theme-toggle:hover {
+  background: var(--fe-surface-2);
+  color: var(--fe-ink);
+}
+
+.fe-lang-switch {
+  color: var(--fe-ink-muted);
+}
+
+.fe-user-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--fe-ink);
+}
+
+.fe-user-name {
+  font-size: 14px;
+}
+
+.fe-shell-content {
+  padding: 24px;
+  min-height: calc(100vh - 56px);
+}
+
+.ant-layout-sider-collapsed .fe-shell-logo-title {
+  display: none;
+}
+
+.ant-layout-sider-collapsed .fe-shell-logo {
+  justify-content: center;
+  padding: 0;
+}
+
+@media (max-width: 992px) {
+  .fe-shell-header {
+    padding: 0 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .fe-shell-content {
+    padding: 16px;
+  }
+
+  .fe-shell-header {
+    gap: 8px;
+  }
+
+  .fe-user-name {
+    display: none;
+  }
+
+  .fe-shell-header-left,
+  .fe-shell-header-right {
+    gap: 8px;
+  }
+}

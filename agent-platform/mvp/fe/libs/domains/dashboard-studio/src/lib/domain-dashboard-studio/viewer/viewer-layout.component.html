@@ -1,0 +1,119 @@
+<div class="fe-vw" [class.is-mobile]="isMobile()">
+  @if (!isMobile()) {
+    <aside class="fe-vw__side" aria-label="Menu dashboard">
+      <ng-container *ngTemplateOutlet="side" />
+    </aside>
+  } @else {
+    <nz-drawer [nzVisible]="drawerOpen()" nzPlacement="left" [nzWidth]="300" [nzClosable]="true" nzTitle="Menu" (nzOnClose)="drawerOpen.set(false)"
+      [nzBodyStyle]="{ padding: '0' }">
+      <ng-container *nzDrawerContent>
+        <ng-container *ngTemplateOutlet="side" />
+      </ng-container>
+    </nz-drawer>
+  }
+
+  <main class="fe-vw__main">
+    @if (isMobile()) {
+      <div class="fe-vw__mobile-bar">
+        <button nz-button nzType="text" aria-label="Mở menu" (click)="drawerOpen.set(true)"><span nz-icon nzType="menu"></span></button>
+        <span class="fe-vw__mobile-title">{{ state.app()?.name || 'Dashboard' }}</span>
+        <ng-container *ngTemplateOutlet="themeToggle" />
+      </div>
+    }
+    <router-outlet />
+  </main>
+</div>
+
+<ng-template #themeToggle>
+  <button type="button" class="fe-vw__theme" (click)="theme.toggle()"
+    [attr.aria-label]="theme.isDark() ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối'"
+    nz-tooltip [nzTooltipTitle]="theme.isDark() ? 'Giao diện sáng' : 'Giao diện tối'">
+    <span nz-icon [nzType]="theme.isDark() ? 'sun' : 'moon'"></span>
+  </button>
+</ng-template>
+
+<ng-template #side>
+  <div class="fe-vw__brand">
+    <span class="fe-vw__badge">C</span>
+    <div class="fe-vw__brand-text">
+      <div class="fe-vw__brand-title">Dashboard</div>
+      @if (userName()) {
+        <div class="fe-vw__brand-sub">{{ userName() }}</div>
+      }
+    </div>
+    @if (!isMobile()) {
+      <ng-container *ngTemplateOutlet="themeToggle" />
+    }
+    <a class="fe-vw__console" routerLink="/" aria-label="Về ứng dụng web"><span nz-icon nzType="home"></span></a>
+  </div>
+
+  <div class="fe-vw__pickers">
+    @if (state.groups().length > 1) {
+      <nz-select class="fe-vw__picker" [ngModel]="state.department()" (ngModelChange)="chooseDepartment($event)" nzPlaceHolder="Phòng ban" aria-label="Phòng ban">
+        @for (g of state.groups(); track g.departmentCode) {
+          <nz-option [nzValue]="g.departmentCode" [nzLabel]="g.departmentName" />
+        }
+      </nz-select>
+    }
+    @if (state.appsOfDepartment().length > 1) {
+      <nz-select class="fe-vw__picker" [ngModel]="state.app()?.code" (ngModelChange)="chooseApp($event)" nzPlaceHolder="Ứng dụng" aria-label="Ứng dụng">
+        @for (a of state.appsOfDepartment(); track a.id) {
+          <nz-option [nzValue]="a.code" [nzLabel]="a.name" />
+        }
+      </nz-select>
+    } @else if (state.app(); as a) {
+      <div class="fe-vw__app-name">{{ a.name }}</div>
+    }
+    <input nz-input type="search" class="fe-vw__search" placeholder="Tìm dashboard" [ngModel]="search()" (ngModelChange)="search.set($event)"
+      (keyup.escape)="search.set('')" aria-label="Tìm dashboard" />
+  </div>
+
+  <nav class="fe-vw__nav">
+    @if (!state.menuLoaded()) {
+      <div class="fe-vw__loading"><nz-spin nzSimple /></div>
+    } @else if (state.error()) {
+      <p class="fe-vw__hint fe-vw__hint--error">{{ state.error() }}</p>
+    } @else if (!state.app()) {
+      <p class="fe-vw__hint">Bạn chưa được cấp ứng dụng dashboard nào. Liên hệ quản trị để được thêm vào phòng ban hoặc vai trò.</p>
+    } @else if (visibleMenu().length === 0) {
+      <p class="fe-vw__hint">{{ search() ? 'Không tìm thấy dashboard phù hợp.' : 'Ứng dụng chưa có page nào đã xuất bản.' }}</p>
+    } @else {
+      <ul nz-menu nzMode="inline" class="fe-vw__menu">
+        <ng-container *ngTemplateOutlet="menuLevel; context: { $implicit: visibleMenu() }" />
+        <ng-template #menuLevel let-nodes>
+          @for (n of nodes; track nodeKey(n)) {
+            @switch (n.nodeType) {
+              @case ('group') {
+                <li nz-submenu [nzTitle]="n.title" [nzIcon]="n.icon || 'folder'" [nzOpen]="openKeys().has(nodeKey(n))" (nzOpenChange)="toggle(n, $event)">
+                  <ul>
+                    <ng-container *ngTemplateOutlet="menuLevel; context: { $implicit: n.children }" />
+                  </ul>
+                </li>
+              }
+              @case ('dashboard') {
+                <li nz-menu-item [nzSelected]="state.currentSlug() === n.targetCode" (click)="onNavigate()">
+                  <a [routerLink]="['/d', n.targetCode]" [queryParams]="{ app: state.app()?.code }">
+                    <span nz-icon [nzType]="n.icon || 'dashboard'"></span>
+                    <span>{{ n.title }}</span>
+                  </a>
+                </li>
+              }
+              @case ('link') {
+                <li nz-menu-item (click)="openLink(n)">
+                  <span nz-icon [nzType]="n.icon || 'link'"></span>
+                  <span>{{ n.title }}</span>
+                </li>
+              }
+              @default {
+                <li nz-menu-item (click)="openForm(n)">
+                  <span nz-icon [nzType]="n.icon || 'form'"></span>
+                  <span>{{ n.title }}</span>
+                </li>
+              }
+            }
+          }
+        </ng-template>
+      </ul>
+    }
+  </nav>
+</ng-template>

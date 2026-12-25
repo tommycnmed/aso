@@ -1,0 +1,3 @@
+@if (meta(); as m) {
+  <nz-tag [nzColor]="m.color">{{ m.labelKey ? (m.labelKey | translate) : m.fallback }}</nz-tag>
+}

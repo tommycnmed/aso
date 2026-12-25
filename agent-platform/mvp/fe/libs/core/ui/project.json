@@ -1,0 +1,21 @@
+{
+  "name": "core-ui",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/core/ui/src",
+  "prefix": "fe",
+  "projectType": "library",
+  "tags": ["scope:fe-core", "type:ui"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/core/ui/jest.config.ts",
+        "tsConfig": "libs/core/ui/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

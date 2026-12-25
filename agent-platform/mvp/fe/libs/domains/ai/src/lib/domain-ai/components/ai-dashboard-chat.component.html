@@ -1,0 +1,32 @@
+<button
+  type="button"
+  class="fe-ai-fab"
+  aria-label="Hỏi AI về toàn bộ dashboard"
+  title="Hỏi AI về toàn bộ dashboard"
+  (click)="open.set(true)"
+>
+  <span nz-icon nzType="robot"></span>
+</button>
+
+<nz-drawer
+  [nzVisible]="open()"
+  [nzTitle]="'Trợ lý AI — ' + title()"
+  nzWidth="min(780px, 96vw)"
+  nzPlacement="right"
+  nzWrapClassName="fe-ai-drawer"
+  [nzBodyStyle]="bodyStyle"
+  (nzOnClose)="open.set(false)"
+>
+  <ng-container *nzDrawerContent>
+    <fe-ai-chat-panel
+      mode="dashboard"
+      contextKey="dashboard"
+      [title]="title()"
+      variant="drawer"
+      [snapshot]="snapshot()"
+      [period]="period()"
+      [subTenantId]="subTenantId()"
+      [departmentCode]="departmentCode()"
+    ></fe-ai-chat-panel>
+  </ng-container>
+</nz-drawer>

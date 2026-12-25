@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kết nối AI và quản lý Skill – Hướng dẫn sử dụng CN MED</title>
+<link rel="stylesheet" href="assets/guide.css">
+</head>
+<body>
+<div class="wrap">
+<aside>
+<a class="brand" href="index.html"><i>C</i>Hướng dẫn CN MED</a>
+<nav aria-label="Mục lục">
+<a href="01-dang-nhap-va-giao-dien.html">1. Đăng nhập và giao diện chung</a>
+<a href="02-dashboard.html">2. Dashboard và trợ lý AI</a>
+<a href="03-bao-cao.html">3. Lập, gửi và duyệt báo cáo</a>
+<a href="04-skill-va-claude.html">4. Skill của tôi và kết nối Claude</a>
+<a href="05-to-chuc-nguoi-dung.html">5. Quản lý tổ chức và người dùng</a>
+<a href="06-kho-du-lieu.html">6. Quản lý kho dữ liệu</a>
+<a href="07-ket-noi-ai-va-skill.html" class="on" aria-current="page">7. Kết nối AI và quản lý Skill</a><div class="sub"><a href="#m1">Danh sách kết nối AI</a><a href="#m2">Thêm kết nối AI</a><a href="#m3">Danh sách skill</a><a href="#m4">Phiên bản skill</a><a href="#m5">Gán skill</a><a href="#m6">Tuỳ biến theo phòng ban</a></div>
+<a href="08-nhat-ky-va-ho-tro.html">8. Nhật ký hoạt động và xử lý sự cố</a>
+<a href="09-trien-khai-docker.html">9. Cài đặt và vận hành bằng Docker</a>
+<a href="10-trien-khai-server-linux.html">10. Triển khai trên server Linux</a>
+</nav>
+</aside>
+<main>
+<h1>Kết nối AI và quản lý Skill</h1>
+<p class="who">Dành cho: Quản trị tập đoàn</p>
+<section id="m1">
+<h2>Danh sách kết nối AI</h2>
+<figure><a href="images/kn-danh-sach.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kn-danh-sach.png" width="1836" height="588" style="max-width:min(100%,1000px)" alt="Mục Kết nối AI" loading="lazy"></a><figcaption>Mục Kết nối AI</figcaption></figure><ol class="marks"><li>Thêm kết nối.</li><li>Lọc theo công ty con và phòng ban.</li><li>Kiểm tra kết nối, sửa, xoá.</li></ol><p class="note">Kết nối mẫu có sẵn chưa có khoá. Bấm biểu tượng bút, nhập khoá API rồi bấm biểu tượng ống nghiệm để kiểm tra.</p>
+</section>
+<section id="m2">
+<h2>Thêm kết nối AI</h2>
+<figure><a href="images/kn-them.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/kn-them.png" width="828" height="1029" style="max-width:min(100%,560px)" alt="Cửa sổ thêm kết nối AI" loading="lazy"></a><figcaption>Cửa sổ thêm kết nối AI</figcaption></figure><ol class="marks"><li>Chọn nhà cung cấp.</li><li>Nhập tên gợi nhớ.</li><li>Dán khoá API lấy từ trang của nhà cung cấp.</li><li>Tên model mặc định.</li><li>Áp dụng cho công ty con nào. Bỏ trống là toàn công ty.</li><li>Áp dụng cho phòng ban nào. Bỏ trống là dùng chung.</li></ol><p class="note">Phòng ban chưa có kết nối riêng sẽ dùng kết nối của công ty con, rồi đến kết nối của toàn công ty.</p><p class="note warn">Khoá API cần được bảo mật như mật khẩu, vì người có khoá có thể sử dụng và làm phát sinh chi phí. Không gửi khoá qua chat hoặc email.</p>
+</section>
+<section id="m3">
+<h2>Danh sách skill</h2>
+<figure><a href="images/sk-danh-sach.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/sk-danh-sach.png" width="1836" height="498" style="max-width:min(100%,1000px)" alt="Mục Skill AI" loading="lazy"></a><figcaption>Mục Skill AI</figcaption></figure><ol class="marks"><li>Tải lên skill mới từ file .zip.</li><li>Trạng thái bật / tắt.</li><li>Quản lý chi tiết hoặc tắt nhanh.</li></ol>
+</section>
+<section id="m4">
+<h2>Phiên bản skill</h2>
+<figure><a href="images/sk-phien-ban.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/sk-phien-ban.png" width="1836" height="678" style="max-width:min(100%,1000px)" alt="Trang chi tiết skill" loading="lazy"></a><figcaption>Trang chi tiết skill</figcaption></figure><ol class="marks"><li>Bốn phần: Phiên bản, Gán skill, Tuỳ biến, Xem trước.</li><li>Tải lên phiên bản mới. Bản mới ở trạng thái nháp cho đến khi bạn xuất bản.</li></ol>
+</section>
+<section id="m5">
+<h2>Gán skill</h2>
+<figure><a href="images/sk-gan.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/sk-gan.png" width="1836" height="678" style="max-width:min(100%,1000px)" alt="Thẻ Gán skill" loading="lazy"></a><figcaption>Thẻ Gán skill</figcaption></figure><ol class="marks"><li>Loại đối tượng: toàn công ty, công ty con, phòng ban hoặc cá nhân.</li><li>Đối tượng cụ thể.</li><li>Luôn dùng bản mới nhất, hoặc cố định một phiên bản.</li><li>Bật / tắt cho đối tượng này.</li><li>Thêm đối tượng.</li><li>Bấm <b>Lưu</b> để áp dụng.</li></ol>
+</section>
+<section id="m6">
+<h2>Tuỳ biến theo phòng ban</h2>
+<figure><a href="images/sk-tuy-bien.png" target="_blank" title="Bấm để xem ảnh lớn"><img src="images/sk-tuy-bien.png" width="1008" height="1392" style="max-width:min(100%,600px)" alt="Tuỳ biến skill mà không sửa bản gốc" loading="lazy"></a><figcaption>Tuỳ biến skill mà không sửa bản gốc</figcaption></figure><ol class="marks"><li>Phạm vi áp dụng.</li><li>Phòng ban cụ thể.</li><li>Các tham số của skill. Bỏ trống là dùng giá trị mặc định.</li><li>Hướng dẫn bổ sung cho riêng phạm vi này.</li></ol><p class="note">Dùng thẻ <b>Xem trước</b> để kiểm tra nội dung một phòng ban sẽ nhận trước khi thông báo sử dụng.</p>
+</section>
+<div class="pager"><span><a href="06-kho-du-lieu.html">← Quản lý kho dữ liệu</a></span><span><a href="08-nhat-ky-va-ho-tro.html">Nhật ký hoạt động và xử lý sự cố →</a></span></div>
+</main>
+</div>
+</body>
+</html>

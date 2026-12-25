@@ -1,0 +1,108 @@
+:root {
+  --fe-bg: #f8fafc;
+  --fe-surface: #ffffff;
+  --fe-surface-2: #f1f5f9;
+  --fe-border: #e2e8f0;
+  --fe-border-strong: #cbd5e1;
+
+  --fe-ink: #0f172a;
+  --fe-ink-muted: #64748b;
+  --fe-ink-faint: #94a3b8;
+
+  --fe-primary: #4f46e5;
+  --fe-primary-soft: #eef2ff;
+  --fe-success: #059669;
+  --fe-success-soft: #ecfdf5;
+  --fe-danger: #e11d48;
+  --fe-danger-soft: #fff1f2;
+  --fe-warning: #d97706;
+  --fe-warning-soft: #fffbeb;
+
+  --fe-chart-grid: #e2e8f0;
+  --fe-chart-tick: #64748b;
+  --fe-chart-legend: #334155;
+  --fe-chart-fill: rgba(79, 70, 229, 0.12);
+  --fe-chart-bar: #6366f1;
+  --fe-chart-bar-alt: #10b981;
+
+  --fe-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+  --fe-ink-2: #334155;
+  --fe-ink-3: var(--fe-ink-muted);
+  --fe-fill: var(--fe-surface-2);
+  --fe-hover: var(--fe-surface-2);
+  --fe-primary-bg: var(--fe-primary-soft);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--fe-border-strong) transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: var(--fe-border-strong);
+  border-radius: 9999px;
+  border: 2px solid transparent;
+  background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: var(--fe-ink-faint);
+}
+
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--fe-primary);
+}
+
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.fe-scroll-thin::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.ant-drawer:not(.ant-drawer-open) > .ant-drawer-mask {
+  pointer-events: none;
+}
+
+html.dark {
+  --fe-bg: #000000;
+  --fe-surface: #1f1f1f;
+  --fe-surface-2: #262626;
+  --fe-border: #303030;
+  --fe-border-strong: #424242;
+
+  --fe-ink: rgba(255, 255, 255, 0.85);
+  --fe-ink-muted: rgba(255, 255, 255, 0.55);
+  --fe-ink-faint: rgba(255, 255, 255, 0.35);
+  --fe-ink-2: rgba(255, 255, 255, 0.7);
+
+  --fe-primary: #818cf8;
+  --fe-primary-soft: rgba(99, 102, 241, 0.16);
+  --fe-success: #34d399;
+  --fe-success-soft: rgba(52, 211, 153, 0.14);
+  --fe-danger: #fb7185;
+  --fe-danger-soft: rgba(251, 113, 133, 0.14);
+  --fe-warning: #fbbf24;
+  --fe-warning-soft: rgba(251, 191, 36, 0.14);
+
+  --fe-chart-grid: #303030;
+  --fe-chart-tick: #8c8c8c;
+  --fe-chart-legend: #d9d9d9;
+  --fe-chart-fill: rgba(129, 140, 248, 0.2);
+  --fe-chart-bar: #818cf8;
+  --fe-chart-bar-alt: #34d399;
+
+  --fe-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4);
+}

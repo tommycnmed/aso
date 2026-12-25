@@ -1,0 +1,21 @@
+{
+  "name": "skill-hub",
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "sourceRoot": "libs/domains/skill-hub/src",
+  "prefix": "fe",
+  "projectType": "library",
+  "tags": ["scope:fe-domain-skill-hub", "type:domain"],
+  "targets": {
+    "test": {
+      "executor": "@nx/jest:jest",
+      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"],
+      "options": {
+        "jestConfig": "libs/domains/skill-hub/jest.config.ts",
+        "tsConfig": "libs/domains/skill-hub/tsconfig.spec.json"
+      }
+    },
+    "lint": {
+      "executor": "@nx/eslint:lint"
+    }
+  }
+}

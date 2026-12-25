@@ -1,0 +1,30 @@
+:host {
+  display: block;
+  grid-column: span 12;
+  min-width: 0;
+  padding: 16px;
+  background: var(--fe-surface);
+  border: 1px solid var(--fe-border);
+  border-radius: 12px;
+}
+
+.fe-widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.fe-widget-title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fe-ink);
+}
+
+.fe-widget-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
