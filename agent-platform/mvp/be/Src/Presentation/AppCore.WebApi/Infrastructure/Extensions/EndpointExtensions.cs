@@ -1,0 +1,76 @@
+﻿using AppCore.WebApi.Infrastructure.Attributes;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Routing;
+using System;
+using System.Diagnostics.CodeAnalysis;
+using System.Linq;
+using System.Reflection;
+using System.Text.RegularExpressions;
+
+namespace AppCore.WebApi.Infrastructure.Extensions;
+
+public abstract class EndpointGroupBase
+{
+    public virtual string GroupName { get; } = default!;
+    public abstract void Map(RouteGroupBuilder builder);
+}
+public static class EndpointExtensions
+{
+    public static WebApplication MapEndpoints(this WebApplication app)
+    {
+        var endpointGroupType = typeof(EndpointGroupBase);
+
+        var assembly = Assembly.GetExecutingAssembly();
+
+        var endpointGroupTypes = assembly.GetExportedTypes()
+            .Where(t => t.IsSubclassOf(endpointGroupType));
+
+        foreach (var type in endpointGroupTypes)
+        {
+            if (Activator.CreateInstance(type) is EndpointGroupBase instance)
+            {
+                var groupName = instance.GroupName ?? NormalizeGroupName(instance.GetType().Name);
+                var prefix = $"/api/{groupName}";
+                instance.Map(app.MapGroup(prefix).WithTags(groupName));
+            }
+        }
+
+        return app;
+
+        static string NormalizeGroupName(string endpointName)
+        {
+            if (string.IsNullOrWhiteSpace(endpointName))
+                return string.Empty;
+
+            return Regex.Replace(endpointName, "(Endpoints?)$", "", RegexOptions.IgnoreCase).Trim();
+        }
+    }
+
+    public static RouteHandlerBuilder MapGet(this IEndpointRouteBuilder builder, Delegate handler, [StringSyntax("Route")] string? pattern = null)
+        => ApplyRequireRoleFilter(builder.MapGet(pattern ?? handler.Method.Name, handler), handler);
+
+    public static RouteHandlerBuilder MapPost(this IEndpointRouteBuilder builder, Delegate handler, [StringSyntax("Route")] string? pattern = null)
+        => ApplyRequireRoleFilter(builder.MapPost(pattern ?? handler.Method.Name, handler), handler);
+
+    public static RouteHandlerBuilder MapPut(this IEndpointRouteBuilder builder, Delegate handler, [StringSyntax("Route")] string? pattern = null)
+        => ApplyRequireRoleFilter(builder.MapPut(pattern ?? handler.Method.Name, handler), handler);
+
+    public static RouteHandlerBuilder MapPatch(this IEndpointRouteBuilder builder, Delegate handler, [StringSyntax("Route")] string? pattern = null)
+        => ApplyRequireRoleFilter(builder.MapMethods(pattern ?? handler.Method.Name, ["PATCH"], handler), handler);
+
+    public static RouteHandlerBuilder MapDelete(this IEndpointRouteBuilder builder, Delegate handler, [StringSyntax("Route")] string? pattern = null)
+        => ApplyRequireRoleFilter(builder.MapDelete(pattern ?? handler.Method.Name, handler), handler);
+
+    private static RouteHandlerBuilder ApplyRequireRoleFilter(RouteHandlerBuilder builder, Delegate handler)
+    {
+        var hasRequireRoleAttr = handler.Method.GetCustomAttribute<RequireRoleAttribute>() != null;
+        
+        if (hasRequireRoleAttr)
+        {
+            builder.AddEndpointFilter<RequireRoleFilter>();
+        }
+
+        return builder;
+    }
+}
